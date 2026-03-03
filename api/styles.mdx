@@ -1,0 +1,323 @@
+---
+title: Styles
+description: API reference for the Avalonia Styles class for styling controls
+---
+
+# Styles
+
+The `Styles` class is a collection of style objects that can be applied to controls in Avalonia UI. It provides a hierarchical styling system with resource support.
+
+## Namespace
+
+```csharp
+Avalonia.Styling
+```
+
+## Inheritance
+
+```
+Object → AvaloniaObject → Styles
+Implements: IAvaloniaList\<IStyle\>, IStyle, IResourceProvider
+```
+
+## Constructors
+
+<ParamField path="Styles()" type="constructor">
+  Creates a new instance of the Styles class.
+</ParamField>
+
+<ParamField path="Styles(IResourceHost owner)" type="constructor">
+  Creates a new instance with the specified owner.
+  
+  **Parameters:**
+  - `owner` (IResourceHost): The resource host that owns this styles collection
+</ParamField>
+
+## Properties
+
+<ResponseField name="Count" type="int">
+  Gets the number of styles in the collection.
+</ResponseField>
+
+<ResponseField name="Resources" type="IResourceDictionary">
+  Gets or sets the resource dictionary for this styles collection.
+  
+  Resources defined here are available to all controls that use these styles.
+</ResponseField>
+
+<ResponseField name="Owner" type="IResourceHost">
+  Gets the owner of the styles collection.
+</ResponseField>
+
+<ResponseField name="this[int index]" type="IStyle">
+  Gets or sets the style at the specified index.
+</ResponseField>
+
+## Methods
+
+<ParamField path="Add" type="void">
+  Adds a style to the collection.
+  
+  **Parameters:**
+  - `style` (IStyle): The style to add
+</ParamField>
+
+<ParamField path="AddRange" type="void">
+  Adds multiple styles to the collection.
+  
+  **Parameters:**
+  - `items` (IEnumerable\<IStyle\>): The styles to add
+</ParamField>
+
+<ParamField path="Insert" type="void">
+  Inserts a style at the specified index.
+  
+  **Parameters:**
+  - `index` (int): The index to insert at
+  - `style` (IStyle): The style to insert
+</ParamField>
+
+<ParamField path="Remove" type="bool">
+  Removes a style from the collection.
+  
+  **Parameters:**
+  - `style` (IStyle): The style to remove
+  
+  **Returns:** `true` if the style was removed
+</ParamField>
+
+<ParamField path="TryGetResource" type="bool">
+  Tries to find a resource with the specified key.
+  
+  **Parameters:**
+  - `key` (object): The resource key
+  - `theme` (ThemeVariant?): The theme variant
+  - `value` (out object?): The found resource value
+  
+  **Returns:** `true` if the resource was found
+</ParamField>
+
+## Events
+
+<ResponseField name="CollectionChanged" type="NotifyCollectionChangedEventHandler">
+  Occurs when the collection changes.
+</ResponseField>
+
+<ResponseField name="OwnerChanged" type="EventHandler">
+  Occurs when the owner changes.
+</ResponseField>
+
+## Usage in XAML
+
+### Application-Level Styles
+
+```xml
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Application.Styles>
+        <!-- Type-based style -->
+        <Style Selector="Button">
+            <Setter Property="Background" Value="LightBlue" />
+            <Setter Property="Padding" Value="8,4" />
+        </Style>
+        
+        <!-- Class-based style -->
+        <Style Selector="Button.accent">
+            <Setter Property="Background" Value="Purple" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+    </Application.Styles>
+</Application>
+```
+
+### Window-Level Styles
+
+```xml
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Window.Styles>
+        <Style Selector="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+        </Style>
+        
+        <Style Selector="TextBlock.header">
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+    </Window.Styles>
+    
+    <StackPanel>
+        <TextBlock Text="Normal text" />
+        <TextBlock Text="Header" Classes="header" />
+    </StackPanel>
+</Window>
+```
+
+### Styles with Resources
+
+```xml
+<Styles xmlns="https://github.com/avaloniaui">
+    <Styles.Resources>
+        <SolidColorBrush x:Key="PrimaryBrush" Color="#4A90E2" />
+        <SolidColorBrush x:Key="SecondaryBrush" Color="#7B68EE" />
+    </Styles.Resources>
+    
+    <Style Selector="Button.primary">
+        <Setter Property="Background" Value="{StaticResource PrimaryBrush}" />
+    </Style>
+    
+    <Style Selector="Button.secondary">
+        <Setter Property="Background" Value="{StaticResource SecondaryBrush}" />
+    </Style>
+</Styles>
+```
+
+## Usage in Code
+
+### Creating Styles Programmatically
+
+```csharp
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Media;
+using Avalonia.Styling;
+
+// Create a styles collection
+var styles = new Styles();
+
+// Add a resource
+styles.Resources.Add("PrimaryColor", new SolidColorBrush(Colors.Blue));
+
+// Create and add a style
+var buttonStyle = new Style(x => x.OfType<Button>());
+buttonStyle.Setters.Add(new Setter(
+    Button.BackgroundProperty, 
+    new SolidColorBrush(Colors.LightBlue)
+));
+buttonStyle.Setters.Add(new Setter(
+    Button.PaddingProperty, 
+    new Thickness(8, 4)
+));
+
+styles.Add(buttonStyle);
+
+// Add to application
+Application.Current.Styles.Add(styles);
+```
+
+### Adding Multiple Styles
+
+```csharp
+var stylesList = new List\<IStyle\>
+{
+    buttonStyle,
+    textBlockStyle,
+    borderStyle
+};
+
+window.Styles.AddRange(stylesList);
+```
+
+## Advanced Styling
+
+### Nested Styles
+
+```xml
+<Styles>
+    <Style Selector="Button">
+        <Setter Property="Background" Value="Gray" />
+        
+        <!-- Nested style for hover state -->
+        <Style Selector="^:pointerover">
+            <Setter Property="Background" Value="LightGray" />
+        </Style>
+        
+        <!-- Nested style for pressed state -->
+        <Style Selector="^:pressed">
+            <Setter Property="Background" Value="DarkGray" />
+        </Style>
+    </Style>
+</Styles>
+```
+
+### Conditional Styles
+
+```xml
+<Styles>
+    <!-- Style for buttons in dark theme -->
+    <Style Selector="Button">
+        <Style Selector="^[(local|ThemeVariant)=Dark]">
+            <Setter Property="Background" Value="#2D2D30" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+    </Style>
+</Styles>
+```
+
+### Include External Styles
+
+```xml
+<Application.Styles>
+    <FluentTheme />
+    
+    <!-- Include external style file -->
+    <StyleInclude Source="/Styles/CustomStyles.axaml" />
+    
+    <!-- Additional styles -->
+    <Style Selector="Button">
+        <Setter Property="CornerRadius" Value="4" />
+    </Style>
+</Application.Styles>
+```
+
+## Style Precedence
+
+Styles are applied in this order (later styles override earlier ones):
+
+1. Application styles
+2. Window/UserControl styles
+3. Inline styles (Style property)
+4. Local property values
+
+<Info>
+More specific selectors have higher precedence than less specific ones.
+</Info>
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Organize styles hierarchically">
+    Place common styles at the application level and specific styles closer to where they're used.
+    
+    ```xml
+    <!-- App.axaml - Common styles -->
+    <Application.Styles>
+        <Style Selector="Button">...</Style>
+    </Application.Styles>
+    
+    <!-- MainWindow.axaml - Window-specific styles -->
+    <Window.Styles>
+        <Style Selector="Button.special">...</Style>
+    </Window.Styles>
+    ```
+  </Accordion>
+  
+  <Accordion title="Use StyleInclude for reusability">
+    Extract common styles into separate files for reusability.
+    
+    ```xml
+    <StyleInclude Source="/Themes/ButtonStyles.axaml" />
+    ```
+  </Accordion>
+  
+  <Accordion title="Use resources for maintainability">
+    Define colors, brushes, and other values as resources to make theme changes easier.
+  </Accordion>
+</AccordionGroup>
+
+## See Also
+
+- [Styling and Theming](/concepts/styling-theming)
+- [Themes](/api/themes)
+- [Resources](/api/resources)
+- [Styling and Theming](/concepts/styling-theming)

@@ -1,0 +1,97 @@
+---
+title: Controls Overview
+description: Overview of available UI controls in Avalonia UI with their purposes and categories
+---
+
+Avalonia UI provides a comprehensive set of controls for building desktop applications. Controls are the building blocks of your user interface, from simple text displays to complex data grids.
+
+## Control Categories
+
+<CardGroup cols={2}>
+  <Card title="Layout Controls" icon="grip" href="/controls/layout-controls">
+    Arrange and organize child elements - Grid, StackPanel, DockPanel, Canvas
+  </Card>
+  
+  <Card title="Input Controls" icon="keyboard" href="/controls/input-controls">
+    Receive user input - Button, TextBox, CheckBox, ComboBox, Slider
+  </Card>
+  
+  <Card title="Display Controls" icon="eye" href="/controls/display-controls">
+    Display content and information - TextBlock, Image, Border, ProgressBar
+  </Card>
+  
+  <Card title="Navigation Controls" icon="bars" href="/controls/navigation-controls">
+    Enable navigation between views - TabControl, Menu, TreeView
+  </Card>
+</CardGroup>
+
+## Base Classes
+
+All controls in Avalonia inherit from a hierarchy of base classes:
+
+- **Control**: Base class for all controls, extends InputElement with Tag property
+- **ContentControl**: Displays content according to a data template
+- **TemplatedControl**: Control with customizable visual template
+- **Panel**: Base class for layout controls that arrange children
+
+## Common Properties
+
+Most controls share common properties inherited from base classes:
+
+```xml
+<Button 
+  Width="120" 
+  Height="40"
+  Margin="10"
+  Padding="5"
+  HorizontalAlignment="Center"
+  VerticalAlignment="Top"
+  IsEnabled="True"
+  IsVisible="True"
+  Background="#007ACC"
+  Foreground="White" />
+```
+
+## Styling Controls
+
+Controls can be styled using Styles and ControlThemes:
+
+```xml
+<Window.Styles>
+  <Style Selector="Button">
+    <Setter Property="Background" Value="#007ACC" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="Padding" Value="8,4" />
+  </Style>
+  
+  <Style Selector="Button:pointerover">
+    <Setter Property="Background" Value="#1E88E5" />
+  </Style>
+</Window.Styles>
+```
+
+## Data Binding
+
+Controls support data binding to connect UI with your application logic:
+
+```xml
+<TextBox Text="{Binding UserName, Mode=TwoWay}" />
+<TextBlock Text="{Binding StatusMessage}" />
+<Button Content="Submit" Command="{Binding SubmitCommand}" />
+```
+
+## Creating Custom Controls
+
+For specialized needs, you can create custom controls. See the [Custom Controls](/controls/custom-controls) guide for details.
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Layout Controls" icon="grip" href="/controls/layout-controls">
+    Learn about Grid, StackPanel, and other layout controls
+  </Card>
+  
+  <Card title="Input Controls" icon="keyboard" href="/controls/input-controls">
+    Explore buttons, text boxes, and form controls
+  </Card>
+</CardGroup>

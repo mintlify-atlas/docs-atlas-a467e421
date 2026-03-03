@@ -1,0 +1,146 @@
+---
+title: ContentControl
+description: A control that displays content according to an IDataTemplate, with support for content alignment and templating.
+---
+
+Displays `Content` according to an `IDataTemplate`. This is the base class for many controls that display a single piece of content.
+
+## Namespace
+
+```csharp
+Avalonia.Controls
+```
+
+## Inheritance
+
+`Control` → `TemplatedControl` → `ContentControl`
+
+## Properties
+
+<ParamField path="Content" type="object?">
+  Gets or sets the content to display. Can be any object - strings, controls, or custom data objects.
+</ParamField>
+
+<ParamField path="ContentTemplate" type="IDataTemplate?">
+  Gets or sets the data template used to display the content of the control.
+</ParamField>
+
+<ParamField path="HorizontalContentAlignment" type="HorizontalAlignment">
+  Gets or sets the horizontal alignment of the content within the control. Default is `HorizontalAlignment.Stretch`.
+</ParamField>
+
+<ParamField path="VerticalContentAlignment" type="VerticalAlignment">
+  Gets or sets the vertical alignment of the content within the control. Default is `VerticalAlignment.Stretch`.
+</ParamField>
+
+<ParamField path="Presenter" type="ContentPresenter?">
+  Gets the presenter from the control's template. Read-only.
+</ParamField>
+
+## Template Parts
+
+<ResponseField name="PART_ContentPresenter" type="ContentPresenter">
+  The content presenter that displays the content.
+</ResponseField>
+
+## Usage
+
+### XAML Example - String Content
+
+```xml
+<ContentControl Content="Hello, World!"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center" />
+```
+
+### XAML Example - Control Content
+
+```xml
+<ContentControl>
+  <Border Background="LightBlue" 
+          Padding="10">
+    <TextBlock Text="Wrapped Content" />
+  </Border>
+</ContentControl>
+```
+
+### XAML Example - Data Template
+
+```xml
+<ContentControl Content="{Binding User}">
+  <ContentControl.ContentTemplate>
+    <DataTemplate>
+      <StackPanel>
+        <TextBlock Text="{Binding Name}" FontWeight="Bold" />
+        <TextBlock Text="{Binding Email}" />
+      </StackPanel>
+    </DataTemplate>
+  </ContentControl.ContentTemplate>
+</ContentControl>
+```
+
+### C# Example
+
+```csharp
+// String content
+var control = new ContentControl
+{
+    Content = "Simple text"
+};
+
+// Control as content
+var control = new ContentControl
+{
+    Content = new TextBlock { Text = "Hello" },
+    HorizontalContentAlignment = HorizontalAlignment.Center
+};
+
+// Data object with template
+var control = new ContentControl
+{
+    Content = new User { Name = "John", Email = "john@example.com" },
+    ContentTemplate = new FuncDataTemplate<User>((user, scope) =>
+        new StackPanel
+        {
+            Children =
+            {
+                new TextBlock { Text = user.Name },
+                new TextBlock { Text = user.Email }
+            }
+        })
+};
+```
+
+### Custom Content Template
+
+```csharp
+public class PersonViewModel
+{
+    public string Name { get; set; }
+    public string Title { get; set; }
+}
+
+// In XAML
+<ContentControl Content="{Binding SelectedPerson}">
+  <ContentControl.ContentTemplate>
+    <DataTemplate DataType="vm:PersonViewModel">
+      <Border BorderBrush="Gray" BorderThickness="1" Padding="10">
+        <StackPanel>
+          <TextBlock Text="{Binding Name}" FontSize="16" />
+          <TextBlock Text="{Binding Title}" Foreground="Gray" />
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+  </ContentControl.ContentTemplate>
+</ContentControl>
+```
+
+## Source File
+
+`ContentControl.cs:1-169`
+
+## See Also
+
+- [Button](/api/controls/button) - Inherits from ContentControl
+- [DataTemplate](https://docs.avaloniaui.net/docs/templates/data-templates) - Learn about data templating
+- [ContentPresenter](https://docs.avaloniaui.net/docs/reference/controls/contentpresenter) - The presenter used internally

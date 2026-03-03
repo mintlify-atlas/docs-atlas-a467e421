@@ -1,0 +1,232 @@
+---
+title: ListBox
+description: An ItemsControl in which individual items can be selected with support for single and multiple selection modes.
+---
+
+An ItemsControl in which individual items can be selected.
+
+## Namespace
+
+```csharp
+Avalonia.Controls
+```
+
+## Inheritance
+
+`Control` → `TemplatedControl` → `ItemsControl` → `SelectingItemsControl` → `ListBox`
+
+## Properties
+
+<ParamField path="SelectedItems" type="IList?">
+  Gets or sets the selected items. Use this property for multiple selection scenarios.
+</ParamField>
+
+<ParamField path="Selection" type="ISelectionModel">
+  Gets or sets the selection model that manages the selection state.
+</ParamField>
+
+<ParamField path="SelectionMode" type="SelectionMode">
+  Gets or sets the selection mode. Values: `Single` (default), `Multiple`, `Toggle`, `AlwaysSelected`.
+</ParamField>
+
+<ParamField path="Scroll" type="IScrollable?">
+  Gets the scroll information for the ListBox. Read-only.
+</ParamField>
+
+## Methods
+
+<ResponseField name="SelectAll()" type="void">
+  Selects all items in the ListBox.
+</ResponseField>
+
+<ResponseField name="UnselectAll()" type="void">
+  Deselects all items in the ListBox.
+</ResponseField>
+
+## Template Parts
+
+<ResponseField name="PART_ScrollViewer" type="IScrollable">
+  The scroll viewer that contains the items panel.
+</ResponseField>
+
+## Usage
+
+### XAML Example - Basic ListBox
+
+```xml
+<ListBox ItemsSource="{Binding Items}"
+         SelectedItem="{Binding SelectedItem}">
+  <ListBox.ItemTemplate>
+    <DataTemplate>
+      <TextBlock Text="{Binding Name}" />
+    </DataTemplate>
+  </ListBox.ItemTemplate>
+</ListBox>
+```
+
+### XAML Example - Static Items
+
+```xml
+<ListBox SelectionMode="Single">
+  <ListBoxItem Content="Item 1" />
+  <ListBoxItem Content="Item 2" />
+  <ListBoxItem Content="Item 3" />
+  <ListBoxItem Content="Item 4" IsEnabled="False" />
+  <ListBoxItem Content="Item 5" />
+</ListBox>
+```
+
+### XAML Example - Multiple Selection
+
+```xml
+<ListBox ItemsSource="{Binding Products}"
+         SelectionMode="Multiple"
+         SelectedItems="{Binding SelectedProducts}">
+  <ListBox.ItemTemplate>
+    <DataTemplate>
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <TextBlock Text="{Binding Name}" FontWeight="Bold" />
+        <TextBlock Text="{Binding Price, StringFormat='{}{0:C}'}" />
+      </StackPanel>
+    </DataTemplate>
+  </ListBox.ItemTemplate>
+</ListBox>
+```
+
+### C# Example - Programmatic Selection
+
+```csharp
+var listBox = new ListBox
+{
+    ItemsSource = new ObservableCollection<string> 
+    { 
+        "Apple", "Banana", "Cherry", "Date", "Elderberry" 
+    }
+};
+
+// Single selection
+listBox.SelectedIndex = 2; // Selects "Cherry"
+
+// Access selected item
+var selected = listBox.SelectedItem as string;
+```
+
+### C# Example - Multiple Selection
+
+```csharp
+var listBox = new ListBox
+{
+    SelectionMode = SelectionMode.Multiple,
+    ItemsSource = items
+};
+
+// Select multiple items
+listBox.Selection.Select(0);
+listBox.Selection.Select(2);
+listBox.Selection.Select(4);
+
+// Or select all
+listBox.SelectAll();
+
+// Access selected items
+var selectedItems = listBox.SelectedItems;
+foreach (var item in selectedItems)
+{
+    Debug.WriteLine(item);
+}
+
+// Clear selection
+listBox.UnselectAll();
+```
+
+### ViewModel Example
+
+```csharp
+public class MainViewModel : ViewModelBase
+{
+    public ObservableCollection<Person> People { get; }
+    
+    private Person? _selectedPerson;
+    public Person? SelectedPerson
+    {
+        get => _selectedPerson;
+        set => this.RaiseAndSetIfChanged(ref _selectedPerson, value);
+    }
+    
+    private IList? _selectedPeople;
+    public IList? SelectedPeople
+    {
+        get => _selectedPeople;
+        set => this.RaiseAndSetIfChanged(ref _selectedPeople, value);
+    }
+    
+    public MainViewModel()
+    {
+        People = new ObservableCollection<Person>
+        {
+            new Person { Name = "Alice", Age = 30 },
+            new Person { Name = "Bob", Age = 25 },
+            new Person { Name = "Charlie", Age = 35 }
+        };
+    }
+}
+```
+
+### Custom Item Container Style
+
+```xml
+<ListBox ItemsSource="{Binding Items}">
+  <ListBox.Styles>
+    <Style Selector="ListBoxItem">
+      <Setter Property="Padding" Value="10" />
+      <Setter Property="Margin" Value="2" />
+    </Style>
+    <Style Selector="ListBoxItem:selected">
+      <Setter Property="Background" Value="#2196F3" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+  </ListBox.Styles>
+</ListBox>
+```
+
+### Virtualized ListBox
+
+```xml
+<ListBox ItemsSource="{Binding LargeDataSet}"
+         VirtualizationMode="Simple"
+         Height="400">
+  <ListBox.ItemsPanel>
+    <ItemsPanelTemplate>
+      <VirtualizingStackPanel />
+    </ItemsPanelTemplate>
+  </ListBox.ItemsPanel>
+</ListBox>
+```
+
+## SelectionMode Enum
+
+<ResponseField name="Single">
+  Only a single item can be selected at once.
+</ResponseField>
+
+<ResponseField name="Multiple">
+  Multiple items can be selected using Ctrl+Click or Shift+Click.
+</ResponseField>
+
+<ResponseField name="Toggle">
+  Items toggle selection on click without requiring modifier keys.
+</ResponseField>
+
+<ResponseField name="AlwaysSelected">
+  At least one item must always be selected.
+</ResponseField>
+
+## Source File
+
+`ListBox.cs:1-160`
+
+## See Also
+
+- [ComboBox](/api/controls/combobox) - Drop-down list control
+- [ListBoxItem](https://docs.avaloniaui.net/docs/reference/controls/listboxitem) - ListBox item container
+- [ItemsControl](https://docs.avaloniaui.net/docs/reference/controls/itemscontrol) - Base items control

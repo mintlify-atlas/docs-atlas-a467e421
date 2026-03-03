@@ -1,0 +1,137 @@
+---
+title: Control
+description: Base class for all Avalonia controls. Provides core functionality including focus management, context menus, data templates, and lifecycle events.
+---
+
+Base class for Avalonia controls. Extends `InputElement` and adds features like focus management, context menus, data templates, and lifecycle events.
+
+## Namespace
+
+```csharp
+Avalonia.Controls
+```
+
+## Inheritance
+
+`InputElement` → `Control`
+
+## Properties
+
+<ParamField path="FocusAdorner" type="ITemplate<Control>?">
+  Gets or sets the control's focus adorner template.
+</ParamField>
+
+<ParamField path="Tag" type="object?">
+  Gets or sets a user-defined object attached to the control. Useful for storing custom data.
+</ParamField>
+
+<ParamField path="ContextMenu" type="ContextMenu?">
+  Gets or sets a context menu for the control.
+</ParamField>
+
+<ParamField path="ContextFlyout" type="FlyoutBase?">
+  Gets or sets a context flyout for the control.
+</ParamField>
+
+<ParamField path="IsLoaded" type="bool">
+  Gets a value indicating whether the control is fully constructed in the visual tree and both layout and render are complete. Read-only.
+</ParamField>
+
+<ParamField path="DataTemplates" type="DataTemplates">
+  Gets or sets the data templates for the control. Each control may define data templates which are applied to the control itself and its children. Read-only collection.
+</ParamField>
+
+## Events
+
+<ResponseField name="Loaded" type="EventHandler<RoutedEventArgs>">
+  Occurs when the control has been fully constructed in the visual tree and both layout and render are complete. This event is guaranteed to occur after the control template is applied.
+</ResponseField>
+
+<ResponseField name="Unloaded" type="EventHandler<RoutedEventArgs>">
+  Occurs when the control is removed from the visual tree.
+</ResponseField>
+
+<ResponseField name="SizeChanged" type="EventHandler<SizeChangedEventArgs>">
+  Occurs when the bounds (actual size) of the control have changed.
+</ResponseField>
+
+## Protected Methods
+
+<ResponseField name="GetTemplateFocusTarget()" type="Control?">
+  Gets the element that receives the focus adorner. Returns the control itself by default. Override to customize focus target behavior.
+</ResponseField>
+
+<ResponseField name="OnLoaded(RoutedEventArgs)" type="void">
+  Raises the `Loaded` event. Override to add custom logic when the control is loaded.
+</ResponseField>
+
+<ResponseField name="OnUnloaded(RoutedEventArgs)" type="void">
+  Raises the `Unloaded` event. Override to add custom logic when the control is unloaded.
+</ResponseField>
+
+<ResponseField name="OnSizeChanged(SizeChangedEventArgs)" type="void">
+  Raises the `SizeChanged` event. Override to respond to size changes.
+</ResponseField>
+
+<ResponseField name="OnCreateAutomationPeer()" type="AutomationPeer">
+  Returns a new, type-specific `AutomationPeer` implementation for the control. Override to provide custom automation support.
+</ResponseField>
+
+## Usage
+
+### XAML Example
+
+```xml
+<Control Tag="CustomData" 
+         Loaded="OnControlLoaded">
+  <Control.ContextMenu>
+    <ContextMenu>
+      <MenuItem Header="Option 1" />
+      <MenuItem Header="Option 2" />
+    </ContextMenu>
+  </Control.ContextMenu>
+</Control>
+```
+
+### C# Example
+
+```csharp
+var control = new Control
+{
+    Tag = "MyCustomData"
+};
+
+control.Loaded += (sender, e) => 
+{
+    // Control is fully loaded and ready
+    Debug.WriteLine("Control loaded!");
+};
+
+control.SizeChanged += (sender, e) => 
+{
+    Debug.WriteLine($"Size changed from {e.PreviousSize} to {e.NewSize}");
+};
+
+// Access Tag later
+var data = control.Tag as string;
+```
+
+### Checking Load State
+
+```csharp
+if (control.IsLoaded)
+{
+    // Perform actions that require the control to be fully loaded
+    ProcessControl(control);
+}
+```
+
+## Source File
+
+`Control.cs:1-559`
+
+## See Also
+
+- [ContentControl](/api/controls/content-control) - Displays content according to a data template
+- [InputElement](https://docs.avaloniaui.net/docs/concepts/input/) - Base class for input handling
+- [Loaded Event Lifecycle](https://docs.avaloniaui.net/docs/concepts/control-lifecycle/)

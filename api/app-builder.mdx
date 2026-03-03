@@ -1,0 +1,471 @@
+---
+title: AppBuilder Class
+description: Fluent API for configuring and initializing platform-specific services for an Avalonia application.
+---
+
+The `AppBuilder` class provides a fluent API for configuring platform-specific services before starting an Avalonia application. It handles initialization of windowing subsystems, rendering engines, text shaping, and runtime platform services.
+
+## Overview
+
+The `AppBuilder` is used to:
+- Configure the application instance
+- Set up windowing subsystems (Win32, X11, Cocoa, etc.)
+- Configure rendering backends (Skia, Direct2D, etc.)
+- Set up text shaping (HarfBuzz)
+- Register platform-specific options
+- Initialize the application with proper lifecycle
+
+## Namespace
+
+```csharp
+Avalonia
+```
+
+## Properties
+
+<ResponseField name="Instance" type="Application?" required={false}>
+  Gets the `Application` instance being initialized. This is `null` until `Setup()` is called.
+</ResponseField>
+
+<ResponseField name="ApplicationType" type="Type?" required={false}>
+  Gets the type of the application instance (even if it hasn't been created yet).
+</ResponseField>
+
+<ResponseField name="WindowingSubsystemName" type="string?" required={false}>
+  Gets the name of the currently selected windowing subsystem (e.g., "Win32", "X11", "Cocoa").
+</ResponseField>
+
+<ResponseField name="RenderingSubsystemName" type="string?" required={false}>
+  Gets the name of the currently selected rendering subsystem (e.g., "Skia").
+</ResponseField>
+
+<ResponseField name="TextShapingSubsystemName" type="string?" required={false}>
+  Gets the name of the currently selected text shaping subsystem (e.g., "HarfBuzz").
+</ResponseField>
+
+<ResponseField name="RuntimePlatformServicesName" type="string?" required={false}>
+  Gets the name of the currently selected runtime platform subsystem.
+</ResponseField>
+
+## Methods
+
+### Configure
+
+```csharp
+public static AppBuilder Configure<TApp>() where TApp : Application, new()
+```
+
+Begins configuring an Avalonia application with the specified application type.
+
+**Type Parameters:**
+
+<ParamField path="TApp" type="Application" required>
+  The subclass of `Application` to configure. Must have a parameterless constructor.
+</ParamField>
+
+**Returns:** An `AppBuilder` instance for further configuration.
+
+**Example:**
+
+```csharp
+AppBuilder.Configure<App>()
+    .UsePlatformDetect()
+    .StartWithClassicDesktopLifetime(args);
+```
+
+---
+
+```csharp
+public static AppBuilder Configure<TApp>(Func<TApp> appFactory) where TApp : Application
+```
+
+Begins configuring an Avalonia application with a factory function. Useful for dependency injection.
+
+<ParamField path="appFactory" type="Func<TApp>" required>
+  Factory function that creates the application instance.
+</ParamField>
+
+**Example:**
+
+```csharp
+AppBuilder.Configure(() => new App(serviceProvider))
+    .UsePlatformDetect()
+    .StartWithClassicDesktopLifetime(args);
+```
+
+---
+
+### UseWindowingSubsystem
+
+```csharp
+public AppBuilder UseWindowingSubsystem(Action initializer, string name = "")
+```
+
+Specifies a windowing subsystem to use.
+
+<ParamField path="initializer" type="Action" required>
+  The method to call to initialize the windowing subsystem.
+</ParamField>
+
+<ParamField path="name" type="string">
+  The name of the windowing subsystem for identification.
+</ParamField>
+
+**Returns:** The `AppBuilder` instance for method chaining.
+
+**Example:**
+
+```csharp
+builder.UseWindowingSubsystem(() => Win32Platform.Initialize(), "Win32");
+```
+
+---
+
+### UseRenderingSubsystem
+
+```csharp
+public AppBuilder UseRenderingSubsystem(Action initializer, string name = "")
+```
+
+Specifies a rendering subsystem to use.
+
+<ParamField path="initializer" type="Action" required>
+  The method to call to initialize the rendering subsystem.
+</ParamField>
+
+<ParamField path="name" type="string">
+  The name of the rendering subsystem.
+</ParamField>
+
+**Returns:** The `AppBuilder` instance for method chaining.
+
+---
+
+### UseTextShapingSubsystem
+
+```csharp
+public AppBuilder UseTextShapingSubsystem(Action initializer, string name = "")
+```
+
+Specifies a text shaping subsystem to use (typically HarfBuzz).
+
+<ParamField path="initializer" type="Action" required>
+  The method to call to initialize the text shaping subsystem.
+</ParamField>
+
+<ParamField path="name" type="string">
+  The name of the text shaping subsystem.
+</ParamField>
+
+**Returns:** The `AppBuilder` instance for method chaining.
+
+---
+
+### UseRuntimePlatformSubsystem
+
+```csharp
+public AppBuilder UseRuntimePlatformSubsystem(Action initializer, string name = "")
+```
+
+Specifies a runtime platform subsystem to use (handles asset loading, etc.).
+
+<ParamField path="initializer" type="Action" required>
+  The method to call to initialize the runtime platform subsystem.
+</ParamField>
+
+<ParamField path="name" type="string">
+  The name of the runtime platform subsystem.
+</ParamField>
+
+**Returns:** The `AppBuilder` instance for method chaining.
+
+---
+
+### UseStandardRuntimePlatformSubsystem
+
+```csharp
+public AppBuilder UseStandardRuntimePlatformSubsystem()
+```
+
+Configures the standard runtime platform subsystem, which provides default asset loading and platform services.
+
+**Returns:** The `AppBuilder` instance for method chaining.
+
+---
+
+### With
+
+```csharp
+public AppBuilder With<T>(T options)
+```
+
+Configures platform-specific options by binding them to the service locator.
+
+<ParamField path="options" type="T" required>
+  The options instance to register.
+</ParamField>
+
+**Example:**
+
+```csharp
+builder.With(new Win32PlatformOptions
+{
+    UseWgl = false,
+    AllowEglInitialization = true
+});
+```
+
+---
+
+```csharp
+public AppBuilder With<T>(Func<T> options)
+```
+
+Configures platform-specific options using a factory function.
+
+<ParamField path="options" type="Func<T>" required>
+  Factory function that creates the options instance.
+</ParamField>
+
+---
+
+### WithDataAnnotationsValidation
+
+```csharp
+public AppBuilder WithDataAnnotationsValidation()
+```
+
+Adds support for data validation using `System.ComponentModel.DataAnnotations`.
+
+**Returns:** The `AppBuilder` instance for method chaining.
+
+**Example:**
+
+```csharp
+AppBuilder.Configure<App>()
+    .WithDataAnnotationsValidation()
+    .UsePlatformDetect();
+```
+
+---
+
+### ConfigureFonts
+
+```csharp
+public AppBuilder ConfigureFonts(Action<FontManager> action)
+```
+
+Registers an action that is executed with the current font manager, allowing custom font configuration.
+
+<ParamField path="action" type="Action<FontManager>" required>
+  The action to execute with the font manager.
+</ParamField>
+
+**Example:**
+
+```csharp
+builder.ConfigureFonts(manager =>
+{
+    manager.AddFontCollection(new EmbeddedFontCollection(
+        new Uri("fonts:MyApp", UriKind.Absolute),
+        new Uri("avares://MyApp/Assets/Fonts", UriKind.Absolute)));
+});
+```
+
+---
+
+### AfterSetup
+
+```csharp
+public AppBuilder AfterSetup(Action<AppBuilder> callback)
+```
+
+Registers a callback to be executed after the application setup is complete.
+
+<ParamField path="callback" type="Action<AppBuilder>" required>
+  The callback to execute after setup.
+</ParamField>
+
+**Returns:** The `AppBuilder` instance for method chaining.
+
+---
+
+### AfterPlatformServicesSetup
+
+```csharp
+public AppBuilder AfterPlatformServicesSetup(Action<AppBuilder> callback)
+```
+
+Registers a callback to be executed after platform services are set up but before the application is created.
+
+<ParamField path="callback" type="Action<AppBuilder>" required>
+  The callback to execute after platform services setup.
+</ParamField>
+
+**Returns:** The `AppBuilder` instance for method chaining.
+
+---
+
+### SetupWithoutStarting
+
+```csharp
+public AppBuilder SetupWithoutStarting()
+```
+
+Sets up the platform-specific services for the application but does not start it. Useful for testing or custom lifetime management.
+
+**Returns:** The `AppBuilder` instance.
+
+**Example:**
+
+```csharp
+var builder = AppBuilder.Configure<App>()
+    .UsePlatformDetect()
+    .SetupWithoutStarting();
+
+var app = builder.Instance;
+```
+
+---
+
+### SetupWithLifetime
+
+```csharp
+public AppBuilder SetupWithLifetime(IApplicationLifetime lifetime)
+```
+
+Sets up the platform-specific services and initializes the application with a particular lifetime, but does not run it.
+
+<ParamField path="lifetime" type="IApplicationLifetime" required>
+  The application lifetime to use.
+</ParamField>
+
+**Returns:** The `AppBuilder` instance.
+
+---
+
+### Start
+
+```csharp
+public void Start(AppMainDelegate main, string[] args)
+```
+
+Sets up the application and runs a custom main delegate.
+
+<ParamField path="main" type="AppMainDelegate" required>
+  The delegate to execute with the application instance and arguments.
+</ParamField>
+
+<ParamField path="args" type="string[]" required>
+  Command-line arguments to pass to the delegate.
+</ParamField>
+
+**Delegate signature:**
+
+```csharp
+public delegate void AppMainDelegate(Application app, string[] args);
+```
+
+## Usage Example
+
+Here's a complete example of configuring and starting an Avalonia application:
+
+```csharp
+using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
+
+class Program
+{
+    public static void Main(string[] args)
+    {
+        BuildAvaloniaApp()
+            .StartWithClassicDesktopLifetime(args);
+    }
+
+    public static AppBuilder BuildAvaloniaApp()
+        => AppBuilder.Configure<App>()
+            .UsePlatformDetect()
+            .WithInterFont()
+            .LogToTrace();
+}
+```
+
+## Platform-Specific Configuration
+
+### Windows
+
+```csharp
+AppBuilder.Configure<App>()
+    .UseWin32()
+    .UseSkia()
+    .StartWithClassicDesktopLifetime(args);
+```
+
+### macOS
+
+```csharp
+AppBuilder.Configure<App>()
+    .UseMacOS()
+    .UseSkia()
+    .StartWithClassicDesktopLifetime(args);
+```
+
+### Linux
+
+```csharp
+AppBuilder.Configure<App>()
+    .UseX11()
+    .UseSkia()
+    .StartWithClassicDesktopLifetime(args);
+```
+
+### Cross-Platform (Automatic Detection)
+
+```csharp
+AppBuilder.Configure<App>()
+    .UsePlatformDetect() // Automatically detects and configures for the current platform
+    .StartWithClassicDesktopLifetime(args);
+```
+
+## Advanced Configuration
+
+### Custom Font Configuration
+
+```csharp
+AppBuilder.Configure<App>()
+    .UsePlatformDetect()
+    .ConfigureFonts(manager =>
+    {
+        manager.AddFontCollection(new EmbeddedFontCollection(
+            new Uri("fonts:MyApp", UriKind.Absolute),
+            new Uri("avares://MyApp/Assets/Fonts", UriKind.Absolute)));
+    })
+    .StartWithClassicDesktopLifetime(args);
+```
+
+### Data Annotations Validation
+
+```csharp
+AppBuilder.Configure<App>()
+    .UsePlatformDetect()
+    .WithDataAnnotationsValidation()
+    .StartWithClassicDesktopLifetime(args);
+```
+
+### Dependency Injection
+
+```csharp
+var services = new ServiceCollection();
+// Configure services...
+var serviceProvider = services.BuildServiceProvider();
+
+AppBuilder.Configure(() => new App(serviceProvider))
+    .UsePlatformDetect()
+    .StartWithClassicDesktopLifetime(args);
+```
+
+## See Also
+
+- [Application](/api/application) - The application class being configured
+- [Application Lifetimes](https://docs.avaloniaui.net/docs/concepts/application-lifetimes)
+- [Platform Detection](https://docs.avaloniaui.net/docs/guides/platforms)

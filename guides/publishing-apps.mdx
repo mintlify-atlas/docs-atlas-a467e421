@@ -1,0 +1,511 @@
+---
+title: 'Publishing and Deployment'
+description: 'Learn how to build, package, and deploy Avalonia UI applications for Windows, macOS, Linux, mobile, and WebAssembly platforms'
+---
+
+## Overview
+
+Avalonia UI applications can be deployed to multiple platforms from a single codebase. This guide covers building, packaging, and deploying your applications for desktop, mobile, and web platforms.
+
+## Prerequisites
+
+<Steps>
+<Step title="Install .NET SDK">
+
+Install the .NET SDK version compatible with your Avalonia project. Check your project's `global.json` file for the required version:
+
+```json
+{
+  "sdk": {
+    "version": "10.0.101",
+    "rollForward": "latestFeature"
+  }
+}
+```
+
+Download the SDK from [dotnet.microsoft.com](https://dotnet.microsoft.com/en-us/download/visual-studio-sdks).
+
+</Step>
+
+<Step title="Install platform workloads">
+
+.NET requires platform-specific workloads for targeting different platforms:
+
+```bash
+dotnet workload install android ios maccatalyst wasm-tools
+```
+
+<Note>
+On Unix systems, you may need to run this command with `sudo`.
+</Note>
+
+For Tizen support:
+
+**PowerShell:**
+```powershell
+(New-Object System.Net.WebClient).DownloadString('https://raw.githubusercontent.com/Samsung/Tizen.NET/main/workload/scripts/workload-install.ps1') | Invoke-Expression
+```
+
+**Bash:**
+```bash
+curl -sSL https://raw.githubusercontent.com/Samsung/Tizen.NET/main/workload/scripts/workload-install.sh | sudo bash
+```
+
+</Step>
+</Steps>
+
+## Building Desktop Applications
+
+### Windows
+
+#### Development Build
+
+Build for local testing:
+
+```bash
+dotnet build -c Release
+```
+
+#### Self-Contained Deployment
+
+Create a standalone executable that includes the .NET runtime:
+
+```bash
+dotnet publish -c Release -r win-x64 --self-contained true
+```
+
+#### Framework-Dependent Deployment
+
+Smaller deployment that requires .NET runtime to be installed:
+
+```bash
+dotnet publish -c Release -r win-x64 --self-contained false
+```
+
+#### Single File Application
+
+Package everything into a single executable:
+
+```bash
+dotnet publish -c Release -r win-x64 \
+  --self-contained true \
+  -p:PublishSingleFile=true \
+  -p:IncludeNativeLibrariesForSelfExtract=true
+```
+
+### macOS
+
+#### Build for macOS
+
+```bash
+dotnet publish -c Release -r osx-x64 --self-contained true
+```
+
+<Info>
+On macOS, you need [Xcode](https://developer.apple.com/xcode/) installed to build native libraries.
+</Info>
+
+#### Build Native Libraries
+
+For Apple Silicon and Intel Macs:
+
+```bash
+./build.sh CompileNative
+```
+
+This builds and installs the native libraries that .NET requires at compilation and runtime.
+
+#### Create App Bundle
+
+Create a proper `.app` bundle for macOS:
+
+```xml
+<PropertyGroup>
+  <RuntimeIdentifier>osx-x64</RuntimeIdentifier>
+  <UseAppHost>true</UseAppHost>
+  <CFBundleName>MyApp</CFBundleName>
+  <CFBundleDisplayName>My Application</CFBundleDisplayName>
+  <CFBundleIdentifier>com.mycompany.myapp</CFBundleIdentifier>
+</PropertyGroup>
+```
+
+### Linux
+
+#### Build for Linux
+
+```bash
+dotnet publish -c Release -r linux-x64 --self-contained true
+```
+
+#### Supported Linux Backends
+
+Avalonia supports multiple rendering backends on Linux:
+
+- **X11**: Traditional Linux window system
+- **Framebuffer**: Direct framebuffer rendering for embedded systems
+- **DRM**: Direct Rendering Manager for hardware-accelerated graphics
+
+<Note>
+It's not possible to build the complete project on Linux/macOS. You can only build the subset targeting .NET Standard and .NET Core, which is sufficient for UI functionality.
+</Note>
+
+### Cross-Platform Runtime Identifiers
+
+Common runtime identifiers (RIDs):
+
+| Platform | Runtime Identifier | Architecture |
+|----------|-------------------|-------------|
+| Windows x64 | `win-x64` | 64-bit Intel/AMD |
+| Windows x86 | `win-x86` | 32-bit Intel/AMD |
+| Windows ARM64 | `win-arm64` | 64-bit ARM |
+| macOS Intel | `osx-x64` | 64-bit Intel |
+| macOS Apple Silicon | `osx-arm64` | 64-bit ARM |
+| Linux x64 | `linux-x64` | 64-bit Intel/AMD |
+| Linux ARM | `linux-arm` | 32-bit ARM |
+| Linux ARM64 | `linux-arm64` | 64-bit ARM |
+
+## Building Mobile Applications
+
+### Android
+
+#### Build Android APK
+
+```bash
+dotnet build -c Release -f net8.0-android
+```
+
+#### Publish Android APK
+
+```bash
+dotnet publish -c Release -f net8.0-android
+```
+
+#### Create Signed APK
+
+Add signing configuration to your `.csproj`:
+
+```xml
+<PropertyGroup Condition="'$(TargetFramework)'=='net8.0-android'">
+  <AndroidKeyStore>true</AndroidKeyStore>
+  <AndroidSigningKeyStore>myapp.keystore</AndroidSigningKeyStore>
+  <AndroidSigningKeyAlias>myapp</AndroidSigningKeyAlias>
+  <AndroidSigningKeyPass>password</AndroidSigningKeyPass>
+  <AndroidSigningStorePass>password</AndroidSigningStorePass>
+</PropertyGroup>
+```
+
+### iOS
+
+#### Build iOS Application
+
+```bash
+dotnet build -c Release -f net8.0-ios
+```
+
+<Info>
+iOS builds require macOS with Xcode installed.
+</Info>
+
+#### Publish for App Store
+
+```bash
+dotnet publish -c Release -f net8.0-ios \
+  -p:RuntimeIdentifier=ios-arm64 \
+  -p:ArchiveOnBuild=true
+```
+
+### Mac Catalyst
+
+#### Build for Mac Catalyst
+
+```bash
+dotnet build -c Release -f net8.0-maccatalyst
+```
+
+#### Publish Mac Catalyst App
+
+```bash
+dotnet publish -c Release -f net8.0-maccatalyst \
+  -p:RuntimeIdentifier=maccatalyst-x64
+```
+
+## Building WebAssembly Applications
+
+### Prerequisites
+
+Install Node.js from [nodejs.org](https://nodejs.org/) (latest LTS version recommended).
+
+### Build Browser/WASM Project
+
+```bash
+dotnet build -c Release -f net8.0-browser
+```
+
+### Publish for Web
+
+```bash
+dotnet publish -c Release -f net8.0-browser
+```
+
+The output will be in `bin/Release/net8.0-browser/publish/`.
+
+### WebAssembly Project Configuration
+
+```xml
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net8.0-browser</TargetFramework>
+    <WasmEnableThreads>false</WasmEnableThreads>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DebuggerSupport>true</DebuggerSupport>
+    <WasmDebugLevel>5</WasmDebugLevel>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Avalonia.Browser/Avalonia.Browser.csproj" />
+  </ItemGroup>
+</Project>
+```
+
+### Deployment
+
+Host the published files on any static web server:
+
+- **IIS**: Configure MIME types for `.wasm` files
+- **nginx**: Add MIME type mapping
+- **Azure Static Web Apps**: Upload publish folder
+- **GitHub Pages**: Push to gh-pages branch
+
+## Using Nuke Build System
+
+Avalonia uses [Nuke](https://nuke.build/) for advanced build automation.
+
+### Install Nuke
+
+```bash
+dotnet tool install --global Nuke.GlobalTool --version 6.2.1
+```
+
+### Common Nuke Commands
+
+#### Compile Project
+
+```bash
+nuke --target Compile --configuration Release
+```
+
+#### Run Tests
+
+```bash
+nuke --target RunTests --configuration Release
+```
+
+#### Create NuGet Packages
+
+```bash
+nuke --target Package --configuration Release
+```
+
+This command automatically compiles and runs tests before packaging.
+
+#### Run Without Installing Nuke
+
+```bash
+dotnet run --project nukebuild/_build.csproj -- --configuration Release
+```
+
+## Project Configuration
+
+### Multi-Platform Project Structure
+
+Organize your solution for multiple platforms:
+
+```
+MyApp/
+├── MyApp/                    # Shared code and UI
+├── MyApp.Desktop/            # Desktop-specific (Windows, macOS, Linux)
+├── MyApp.Android/            # Android-specific
+├── MyApp.iOS/                # iOS-specific
+├── MyApp.Browser/            # WebAssembly-specific
+└── MyApp.sln                 # Solution file
+```
+
+### Solution Filters
+
+Use solution filters to work on specific platforms:
+
+- `MyApp.sln`: Complete solution (requires all workloads)
+- `MyApp.Desktop.slnf`: Desktop-only (no mobile workloads required)
+
+```json
+{
+  "solution": {
+    "path": "MyApp.sln",
+    "projects": [
+      "MyApp/MyApp.csproj",
+      "MyApp.Desktop/MyApp.Desktop.csproj"
+    ]
+  }
+}
+```
+
+## Optimization and Configuration
+
+### Trimming
+
+Reduce application size with trimming:
+
+```xml
+<PropertyGroup>
+  <PublishTrimmed>true</PublishTrimmed>
+  <TrimMode>link</TrimMode>
+</PropertyGroup>
+```
+
+<Warning>
+Test thoroughly after enabling trimming, as it may remove required code through reflection.
+</Warning>
+
+### Native AOT
+
+Enable Native Ahead-of-Time compilation for better startup performance:
+
+```xml
+<PropertyGroup>
+  <PublishAot>true</PublishAot>
+</PropertyGroup>
+```
+
+### Compression
+
+Enable assembly compression:
+
+```xml
+<PropertyGroup>
+  <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+</PropertyGroup>
+```
+
+## Platform-Specific Options
+
+### Windows Options
+
+Configure Windows-specific features:
+
+```csharp
+AppBuilder.Configure<App>()
+    .UsePlatformDetect()
+    .With(new Win32PlatformOptions
+    {
+        CompositionMode = new[] 
+        { 
+            Win32CompositionMode.LowLatencyDxgiSwapChain 
+        }
+    });
+```
+
+### Linux Options
+
+Configure X11 features:
+
+```csharp
+AppBuilder.Configure<App>()
+    .UsePlatformDetect()
+    .With(new X11PlatformOptions
+    {
+        EnableMultiTouch = true,
+        UseDBusMenu = true,
+        EnableIme = true,
+    });
+```
+
+## Continuous Integration
+
+### GitHub Actions Example
+
+```yaml
+name: Build and Release
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+        
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v3
+      with:
+        dotnet-version: '10.0.x'
+    
+    - name: Restore dependencies
+      run: dotnet restore
+    
+    - name: Build
+      run: dotnet build -c Release --no-restore
+    
+    - name: Publish
+      run: dotnet publish -c Release --no-build
+```
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Error: Workload not installed">
+    Install the required workloads:
+    ```bash
+    dotnet workload install android ios maccatalyst wasm-tools
+    ```
+  </Accordion>
+
+  <Accordion title="Error: Cannot build on Linux/macOS">
+    Use solution filters to build only .NET Standard/.NET Core projects:
+    ```bash
+    dotnet build MyApp.Desktop.slnf
+    ```
+  </Accordion>
+
+  <Accordion title="Issue: Large binary size">
+    Enable trimming and single-file publishing to reduce size:
+    ```bash
+    dotnet publish -c Release -r win-x64 \
+      --self-contained true \
+      -p:PublishTrimmed=true \
+      -p:PublishSingleFile=true
+    ```
+  </Accordion>
+
+  <Accordion title="Error: Native libraries not found (macOS)">
+    Build native libraries first:
+    ```bash
+    ./build.sh CompileNative
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Building Avalonia" icon="hammer" href="https://github.com/AvaloniaUI/Avalonia/blob/master/docs/build.md">
+    Complete build instructions for contributing
+  </Card>
+  
+  <Card title="Application Lifecycle" icon="rotate" href="/concepts/application-lifecycle">
+    Learn about application startup and shutdown
+  </Card>
+  
+  <Card title="Best Practices" icon="star" href="/guides/best-practices">
+    Development best practices for Avalonia
+  </Card>
+  
+  <Card title="Debugging" icon="bug" href="/guides/debugging">
+    Debug your Avalonia applications effectively
+  </Card>
+</CardGroup>

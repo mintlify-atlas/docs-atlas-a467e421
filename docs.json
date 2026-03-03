@@ -1,122 +1,161 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "Avalonia UI",
+  "theme": "palm",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#8b5cf6",
+    "light": "#a78bfa",
+    "dark": "#7c3aed"
   },
-  "favicon": "/favicon.svg",
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/avaloniaui/avalonia"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/avaloniaui/avalonia"
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Documentation",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Get Started",
             "pages": [
-              "index",
+              "introduction",
+              "installation",
               "quickstart",
-              "development"
+              "first-app"
             ]
           },
           {
-            "group": "Customization",
+            "group": "Core Concepts",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "concepts/architecture",
+              "concepts/application-lifecycle",
+              "concepts/xaml-basics",
+              "concepts/data-binding",
+              "concepts/mvvm-pattern",
+              "concepts/styling-theming",
+              "concepts/layout-system"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "Controls",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
+              "controls/overview",
+              "controls/layout-controls",
+              "controls/input-controls",
+              "controls/display-controls",
+              "controls/navigation-controls",
+              "controls/custom-controls"
             ]
           },
           {
-            "group": "AI tools",
+            "group": "Platform Support",
             "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "platforms/overview",
+              "platforms/desktop",
+              "platforms/mobile",
+              "platforms/web",
+              "platforms/platform-specific"
+            ]
+          },
+          {
+            "group": "Advanced Topics",
+            "pages": [
+              "advanced/animations",
+              "advanced/rendering",
+              "advanced/composition",
+              "advanced/accessibility",
+              "advanced/performance",
+              "advanced/testing"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/migration-from-wpf",
+              "guides/publishing-apps",
+              "guides/debugging",
+              "guides/best-practices"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "API Reference",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Core",
             "pages": [
-              "api-reference/introduction"
+              "api/application",
+              "api/app-builder",
+              "api/avalonia-object"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Controls",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "api/controls/control",
+              "api/controls/content-control",
+              "api/controls/button",
+              "api/controls/textbox",
+              "api/controls/grid",
+              "api/controls/stackpanel",
+              "api/controls/listbox",
+              "api/controls/combobox",
+              "api/controls/window"
+            ]
+          },
+          {
+            "group": "Data & Binding",
+            "pages": [
+              "api/binding",
+              "api/data-templates",
+              "api/observable-collections"
+            ]
+          },
+          {
+            "group": "Styling",
+            "pages": [
+              "api/styles",
+              "api/themes",
+              "api/resources"
+            ]
+          },
+          {
+            "group": "Layout",
+            "pages": [
+              "api/layout/layoutable",
+              "api/layout/panel",
+              "api/layout/canvas",
+              "api/layout/dockpanel"
+            ]
+          },
+          {
+            "group": "Input",
+            "pages": [
+              "api/input/keyboard",
+              "api/input/mouse",
+              "api/input/touch",
+              "api/input/gestures"
+            ]
+          },
+          {
+            "group": "Media",
+            "pages": [
+              "api/media/brushes",
+              "api/media/imaging",
+              "api/media/drawing"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }

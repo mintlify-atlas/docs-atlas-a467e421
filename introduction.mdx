@@ -1,0 +1,143 @@
+---
+title: Introduction to Avalonia UI
+description: A cross-platform UI framework for .NET that runs on Windows, macOS, Linux, iOS, Android, and WebAssembly
+---
+
+Avalonia UI is a powerful cross-platform UI framework for .NET that enables you to build beautiful, native applications for Windows, macOS, Linux, iOS, Android, and WebAssembly from a single codebase.
+
+## What is Avalonia UI?
+
+Avalonia is a mature, production-ready UI framework that brings XAML-based development to modern .NET applications. Considered by many to be the spiritual successor to WPF, Avalonia provides a familiar development experience while offering significant improvements and true cross-platform capabilities.
+
+Used by major companies including Schneider Electric, Unity, JetBrains, and GitHub, Avalonia UI has proven itself as a robust solution for building professional desktop and mobile applications.
+
+## Key Features
+
+<CardGroup cols={2}>
+  <Card title="Cross-Platform" icon="grid">
+    Build once, run everywhere. Target Windows, macOS, Linux, iOS, Android, and WebAssembly with a single codebase.
+  </Card>
+  
+  <Card title="XAML-Based" icon="code">
+    Use familiar XAML markup with data binding, styles, and templates. Perfect for WPF developers looking to go cross-platform.
+  </Card>
+  
+  <Card title="Flexible Styling" icon="palette">
+    Advanced styling system with themes, dynamic resources, and CSS-like selectors for complete visual control.
+  </Card>
+  
+  <Card title="Rich Controls" icon="layer-group">
+    Extensive built-in control library with support for custom controls, data virtualization, and modern UI patterns.
+  </Card>
+</CardGroup>
+
+## Why Choose Avalonia?
+
+### True Native Performance
+
+Avalonia renders using native graphics APIs (Skia, Direct2D, Metal) to deliver smooth, native-feeling applications on every platform. Your apps will feel at home on each operating system.
+
+### Modern .NET
+
+Built on modern .NET, Avalonia supports the latest C# features, hot reload, nullable reference types, and integrates seamlessly with your existing .NET ecosystem.
+
+### Production Ready
+
+With years of development and real-world usage by major companies, Avalonia UI is stable, well-tested, and ready for production applications.
+
+## Quick Example
+
+Here's a simple Avalonia application structure:
+
+```csharp
+using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
+
+public class App : Application
+{
+    public override void Initialize()
+    {
+        AvaloniaXamlLoader.Load(this);
+    }
+
+    public override void OnFrameworkInitializationCompleted()
+    {
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            desktop.MainWindow = new MainWindow
+            {
+                DataContext = new MainWindowViewModel()
+            };
+        }
+
+        base.OnFrameworkInitializationCompleted();
+    }
+}
+```
+
+The `AppBuilder` class configures platform-specific services:
+
+```csharp
+class Program
+{
+    [STAThread]
+    public static void Main(string[] args)
+    {
+        BuildAvaloniaApp()
+            .StartWithClassicDesktopLifetime(args);
+    }
+
+    public static AppBuilder BuildAvaloniaApp()
+        => AppBuilder.Configure<App>()
+            .UsePlatformDetect()
+            .UseSkia()
+            .WithInterFont()
+            .LogToTrace();
+}
+```
+
+## Get Started
+
+<CardGroup cols={3}>
+  <Card title="Installation" icon="download" href="/installation">
+    Set up Avalonia UI with your preferred tools and IDE
+  </Card>
+  
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Build your first Avalonia app in minutes
+  </Card>
+  
+  <Card title="First Application" icon="window-maximize" href="/first-app">
+    Create a complete Avalonia application step-by-step
+  </Card>
+</CardGroup>
+
+## Community and Support
+
+Join thousands of developers building with Avalonia:
+
+- **Telegram**: Connect with the community on [Telegram](https://t.me/Avalonia)
+- **GitHub**: Contribute or report issues on [GitHub](https://github.com/AvaloniaUI/Avalonia)
+- **Documentation**: Explore comprehensive guides at [docs.avaloniaui.net](https://docs.avaloniaui.net)
+- **Commercial Support**: Enterprise support plans available at [avaloniaui.net/support](https://avaloniaui.net/support)
+
+## Platform Support
+
+Avalonia UI supports a wide range of platforms:
+
+| Platform | Status | Notes |
+|----------|--------|-------|
+| Windows 10/11 | ✅ Full Support | Win32, UWP |
+| macOS | ✅ Full Support | 10.14+ |
+| Linux | ✅ Full Support | X11, Wayland, Framebuffer |
+| iOS | ✅ Full Support | iOS 12+ |
+| Android | ✅ Full Support | API 21+ |
+| WebAssembly | ✅ Full Support | Browser-based apps |
+
+<Note>
+  Avalonia is open source and licensed under the MIT license, making it free for both personal and commercial use.
+</Note>
+
+## Next Steps
+
+Ready to start building? Head over to the [Installation](/installation) guide to set up your development environment.

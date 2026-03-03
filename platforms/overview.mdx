@@ -1,0 +1,177 @@
+---
+title: Cross-Platform Support
+description: Overview of Avalonia UI's cross-platform capabilities and supported platforms
+---
+
+Avalonia UI is a true cross-platform UI framework that enables you to build applications that run on Windows, macOS, Linux, iOS, Android, and WebAssembly from a single codebase.
+
+## Supported Platforms
+
+<CardGroup cols={3}>
+  <Card title="Desktop" icon="desktop" href="/platforms/desktop">
+    Windows, macOS, and Linux desktop applications
+  </Card>
+  <Card title="Mobile" icon="mobile" href="/platforms/mobile">
+    iOS and Android native mobile apps
+  </Card>
+  <Card title="Web" icon="globe" href="/platforms/web">
+    WebAssembly applications running in browsers
+  </Card>
+</CardGroup>
+
+## Platform Architecture
+
+Avalonia uses a layered architecture that enables true cross-platform development:
+
+```
+┌─────────────────────────────────────────┐
+│     Application Code & XAML UI          │
+├─────────────────────────────────────────┤
+│     Avalonia Core Framework             │
+├─────────────────────────────────────────┤
+│     Platform Abstraction Layer          │
+├─────────────────────────────────────────┤
+│  Platform-Specific Implementations      │
+│  Win32 | Native | X11 | iOS | Android   │
+│              | Browser                   │
+└─────────────────────────────────────────┘
+```
+
+### Rendering Backends
+
+Avalonia supports multiple rendering backends with automatic fallback:
+
+- **Skia**: Primary rendering engine for desktop and mobile
+- **OpenGL/EGL**: Hardware-accelerated graphics on Android and iOS
+- **Metal**: Native iOS rendering (experimental)
+- **Vulkan**: High-performance rendering on Android
+- **WebGL**: Browser-based hardware acceleration
+- **Direct2D**: Windows-specific acceleration
+- **Software**: CPU-based fallback rendering
+
+## Platform Detection
+
+Avalonia provides automatic platform detection for desktop applications:
+
+```csharp
+AppBuilder.Configure<App>()
+    .UsePlatformDetect()  // Automatically detects and loads platform
+    .LogToTrace()
+    .StartWithClassicDesktopLifetime(args);
+```
+
+### Manual Platform Selection
+
+You can manually specify platforms for more control:
+
+<Tabs>
+  <Tab title="Windows">
+    ```csharp
+    AppBuilder.Configure<App>()
+        .UseWin32()
+        .UseSkia()
+        .StartWithClassicDesktopLifetime(args);
+    ```
+  </Tab>
+  <Tab title="macOS">
+    ```csharp
+    AppBuilder.Configure<App>()
+        .UseAvaloniaNative()
+        .UseSkia()
+        .StartWithClassicDesktopLifetime(args);
+    ```
+  </Tab>
+  <Tab title="Linux">
+    ```csharp
+    AppBuilder.Configure<App>()
+        .UseX11()
+        .UseSkia()
+        .StartWithClassicDesktopLifetime(args);
+    ```
+  </Tab>
+</Tabs>
+
+## Platform Capabilities
+
+| Feature | Windows | macOS | Linux | iOS | Android | Browser |
+|---------|---------|-------|-------|-----|---------|----------|
+| Window Management | ✓ | ✓ | ✓ | – | – | Limited |
+| Native Menus | ✓ | ✓ | ✓ | – | – | – |
+| System Tray | ✓ | ✓ | ✓ | – | – | – |
+| File Dialogs | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ (Polyfill) |
+| Clipboard | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Drag & Drop | ✓ | ✓ | ✓ | – | – | ✓ |
+| Touch Input | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| IME/Text Input | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Screen Info | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| GPU Acceleration | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+
+## Code Sharing
+
+Avalonia enables maximum code sharing across platforms:
+
+- **UI Code**: 100% shared XAML and controls
+- **Business Logic**: 100% shared C# code
+- **Platform-Specific**: Only when accessing native APIs
+
+```csharp
+// Shared UI code works everywhere
+public class MainWindow : Window
+{
+    public MainWindow()
+    {
+        InitializeComponent();
+        
+        // Platform-specific customization when needed
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+        {
+            // Windows-specific code
+        }
+    }
+}
+```
+
+## Runtime Platform Information
+
+Access platform information at runtime:
+
+```csharp
+using Avalonia.Platform;
+
+var runtimeInfo = AvaloniaLocator.Current
+    .GetService<IRuntimePlatform>();
+
+var runtimeInfo = runtimeInfo?.GetRuntimeInfo();
+if (runtimeInfo != null)
+{
+    Console.WriteLine($"OS: {runtimeInfo.OperatingSystem}");
+    Console.WriteLine($"Desktop: {runtimeInfo.IsDesktop}");
+    Console.WriteLine($"Mobile: {runtimeInfo.IsMobile}");
+}
+```
+
+## Platform-Specific Features
+
+For platform-specific functionality, see:
+
+- [Desktop Platform Features](/platforms/desktop)
+- [Mobile Platform Features](/platforms/mobile)
+- [Web Platform Features](/platforms/web)
+- [Platform-Specific APIs](/platforms/platform-specific)
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Desktop Development" icon="desktop" href="/platforms/desktop">
+    Build Windows, macOS, and Linux applications
+  </Card>
+  <Card title="Mobile Development" icon="mobile" href="/platforms/mobile">
+    Create iOS and Android apps
+  </Card>
+  <Card title="Web Development" icon="globe" href="/platforms/web">
+    Deploy to browsers with WebAssembly
+  </Card>
+  <Card title="Platform-Specific APIs" icon="code" href="/platforms/platform-specific">
+    Access native platform features
+  </Card>
+</CardGroup>

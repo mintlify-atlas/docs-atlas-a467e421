@@ -1,0 +1,446 @@
+---
+title: XAML Fundamentals
+description: Learn XAML syntax, markup extensions, and how Avalonia loads and compiles XAML
+---
+
+XAML (eXtensible Application Markup Language) is a declarative XML-based language used to define user interfaces in Avalonia. This guide covers XAML fundamentals and Avalonia-specific features.
+
+## What is XAML?
+
+XAML provides a clear separation between UI definition and application logic:
+
+- **Declarative**: Describe what you want, not how to create it
+- **Type-safe**: Compiled to strongly-typed code
+- **Designer-friendly**: Visual tools can edit XAML
+- **Readable**: Clear structure mirrors the visual hierarchy
+
+<CodeGroup>
+```xml XAML Definition
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="MyApp.MainWindow"
+        Title="My Application">
+    <StackPanel>
+        <TextBlock Text="Hello, Avalonia!" />
+        <Button Content="Click Me" />
+    </StackPanel>
+</Window>
+```
+
+```csharp Equivalent C# Code
+var window = new Window
+{
+    Title = "My Application"
+};
+
+var stackPanel = new StackPanel();
+
+var textBlock = new TextBlock
+{
+    Text = "Hello, Avalonia!"
+};
+stackPanel.Children.Add(textBlock);
+
+var button = new Button
+{
+    Content = "Click Me"
+};
+stackPanel.Children.Add(button);
+
+window.Content = stackPanel;
+```
+</CodeGroup>
+
+<Tip>
+XAML is much more concise and readable than equivalent C# code for UI definition.
+</Tip>
+
+## Loading XAML
+
+Avalonia provides the `AvaloniaXamlLoader` class to load XAML at runtime or use precompiled XAML.
+
+### Automatic Loading
+
+By default, XAML is precompiled and loaded automatically:
+
+```csharp MainWindow.axaml.cs
+using Avalonia.Controls;
+using Avalonia.Markup.Xaml;
+
+public partial class MainWindow : Window
+{
+    public MainWindow()
+    {
+        InitializeComponent();
+    }
+
+    private void InitializeComponent()
+    {
+        AvaloniaXamlLoader.Load(this);
+    }
+}
+```
+
+<Info>
+The `AvaloniaXamlLoader.Load(this)` call looks for precompiled XAML. If not found, it throws an exception prompting you to set `x:Class` and include the file as `AvaloniaResource`.
+</Info>
+
+### Manual XAML Loading
+
+You can load XAML from URIs:
+
+```csharp Loading from URI
+using Avalonia.Markup.Xaml;
+
+// Load from relative URI
+var control = AvaloniaXamlLoader.Load(
+    new Uri("Views/MyView.axaml", UriKind.Relative),
+    baseUri: new Uri("avares://MyApp/"));
+
+// Load from absolute URI  
+var absoluteControl = AvaloniaXamlLoader.Load(
+    new Uri("avares://MyApp/Views/MyView.axaml"));
+```
+
+## XAML Namespaces
+
+### Default Namespace
+
+The default namespace includes all Avalonia controls:
+
+```xml
+<Window xmlns="https://github.com/avaloniaui">
+    <!-- All built-in controls available -->
+    <Button Content="Click" />
+</Window>
+```
+
+### XAML Namespace (x:)
+
+The `x:` namespace provides XAML language features:
+
+```xml
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="MyApp.MainWindow"
+        x:Name="MainWindowInstance">
+    <!-- x: prefix for XAML directives -->
+</Window>
+```
+
+### Custom Namespaces
+
+Map CLR namespaces to XML namespaces:
+
+<Tabs>
+  <Tab title="CLR Namespace">
+    ```xml
+    <Window xmlns="https://github.com/avaloniaui"
+            xmlns:vm="clr-namespace:MyApp.ViewModels"
+            xmlns:local="clr-namespace:MyApp.Views">
+        <Window.DataContext>
+            <vm:MainWindowViewModel />
+        </Window.DataContext>
+        
+        <local:CustomControl />
+    </Window>
+    ```
+  </Tab>
+  
+  <Tab title="External Assembly">
+    ```xml
+    <Window xmlns="https://github.com/avaloniaui"
+            xmlns:controls="clr-namespace:CustomLib.Controls;assembly=CustomLib">
+        <controls:SpecialButton Content="From Library" />
+    </Window>
+    ```
+  </Tab>
+  
+  <Tab title="Using Directive">
+    ```xml
+    <Window xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:vm="using:MyApp.ViewModels">
+        <!-- using: is an alternative to clr-namespace: -->
+        <Window.DataContext>
+            <vm:MainWindowViewModel />
+        </Window.DataContext>
+    </Window>
+    ```
+  </Tab>
+</Tabs>
+
+## XAML Syntax
+
+### Property Element Syntax
+
+Complex properties use element syntax:
+
+```xml Property Elements
+<Button>
+    <!-- Content as property element -->
+    <Button.Content>
+        <StackPanel>
+            <TextBlock Text="Line 1" />
+            <TextBlock Text="Line 2" />
+        </StackPanel>
+    </Button.Content>
+</Button>
+```
+
+### Attached Properties
+
+Properties defined by one class but used on another:
+
+```xml Attached Properties
+<Grid>
+    <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    
+    <!-- Grid.Row is an attached property -->
+    <TextBlock Grid.Row="0" Text="Header" />
+    <TextBlock Grid.Row="1" Text="Content" />
+</Grid>
+```
+
+### Markup Extensions
+
+Provide dynamic values using `{Extension}` syntax:
+
+<AccordionGroup>
+  <Accordion title="Binding">
+    ```xml
+    <TextBlock Text="{Binding UserName}" />
+    <TextBlock Text="{Binding Path=UserName, Mode=TwoWay}" />
+    ```
+  </Accordion>
+  
+  <Accordion title="StaticResource">
+    ```xml
+    <Window.Resources>
+        <SolidColorBrush x:Key="AccentBrush" Color="#007ACC" />
+    </Window.Resources>
+    
+    <Border Background="{StaticResource AccentBrush}" />
+    ```
+  </Accordion>
+  
+  <Accordion title="DynamicResource">
+    ```xml
+    <!-- Updates when resource changes -->
+    <Border Background="{DynamicResource ThemeBackgroundBrush}" />
+    ```
+  </Accordion>
+  
+  <Accordion title="TemplateBinding">
+    ```xml
+    <ControlTemplate TargetType="Button">
+        <Border Background="{TemplateBinding Background}">
+            <ContentPresenter Content="{TemplateBinding Content}" />
+        </Border>
+    </ControlTemplate>
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## XAML Compilation
+
+Avalonia precompiles XAML for performance and trim-safety.
+
+### Build Configuration
+
+Ensure XAML files have the correct build action:
+
+```xml Project File
+<ItemGroup>
+  <AvaloniaResource Include="**/*.axaml" />
+  <!-- Or for specific files -->
+  <AvaloniaResource Include="Views/MainWindow.axaml" />
+</ItemGroup>
+```
+
+### x:Class Directive
+
+Connects XAML to code-behind:
+
+```xml MainWindow.axaml
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="MyApp.Views.MainWindow">
+    <!-- ... -->
+</Window>
+```
+
+```csharp MainWindow.axaml.cs
+namespace MyApp.Views;
+
+public partial class MainWindow : Window
+{
+    public MainWindow()
+    {
+        InitializeComponent();
+    }
+}
+```
+
+<Warning>
+The namespace and class name in `x:Class` must exactly match the code-behind class, or compilation will fail.
+</Warning>
+
+## Accessing Named Elements
+
+Use `x:Name` to access elements from code:
+
+<CodeGroup>
+```xml XAML
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="MyApp.MainWindow">
+    <StackPanel>
+        <TextBox x:Name="NameInput" />
+        <Button x:Name="SubmitButton" 
+                Content="Submit" 
+                Click="OnSubmitClick" />
+    </StackPanel>
+</Window>
+```
+
+```csharp Code-behind
+public partial class MainWindow : Window
+{
+    public MainWindow()
+    {
+        InitializeComponent();
+        
+        // Access named elements
+        NameInput.Text = "Default name";
+        SubmitButton.IsEnabled = false;
+    }
+    
+    private void OnSubmitClick(object? sender, RoutedEventArgs e)
+    {
+        var name = NameInput.Text;
+        // Process submission
+    }
+}
+```
+</CodeGroup>
+
+## Design-Time Attributes
+
+Provide data for the previewer:
+
+```xml Design-Time Data
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:MyApp.ViewModels"
+        mc:Ignorable="d"
+        d:DesignWidth="800" d:DesignHeight="450"
+        x:DataType="vm:MainWindowViewModel"
+        x:CompileBindings="True">
+    
+    <Design.DataContext>
+        <vm:MainWindowViewModel />
+    </Design.DataContext>
+    
+    <!-- UI Definition -->
+</Window>
+```
+
+<Info>
+- `d:DesignWidth/Height`: Preview size
+- `mc:Ignorable="d"`: Ignore design-time namespaces at runtime
+- `x:DataType`: Enable compiled bindings
+- `Design.DataContext`: Design-time data context
+</Info>
+
+## Common XAML Patterns
+
+### Resource Dictionaries
+
+```xml App.axaml
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="MyApp.App">
+    <Application.Resources>
+        <ResourceDictionary>
+            <!-- Inline resources -->
+            <SolidColorBrush x:Key="PrimaryBrush" Color="#007ACC" />
+            
+            <!-- Merged dictionaries -->
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="/Styles/Colors.axaml" />
+                <ResourceInclude Source="/Styles/Buttons.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
+```
+
+### Styles
+
+```xml Defining Styles
+<Window.Styles>
+    <Style Selector="Button.primary">
+        <Setter Property="Background" Value="#007ACC" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Padding" Value="12,6" />
+    </Style>
+    
+    <Style Selector="Button.primary:pointerover">
+        <Setter Property="Background" Value="#005A9E" />
+    </Style>
+</Window.Styles>
+
+<Button Classes="primary" Content="Primary Action" />
+```
+
+### Data Templates
+
+```xml Data Templates
+<Window.DataTemplates>
+    <DataTemplate DataType="vm:PersonViewModel">
+        <StackPanel>
+            <TextBlock Text="{Binding Name}" FontWeight="Bold" />
+            <TextBlock Text="{Binding Email}" Foreground="Gray" />
+        </StackPanel>
+    </DataTemplate>
+</Window.DataTemplates>
+
+<ItemsControl ItemsSource="{Binding People}" />
+```
+
+## Best Practices
+
+<Steps>
+  <Step title="Always set x:Class">
+    Required for XAML compilation and code-behind connection.
+  </Step>
+  
+  <Step title="Use compiled bindings">
+    Set `x:DataType` and `x:CompileBindings="True"` for better performance and type safety.
+  </Step>
+  
+  <Step title="Organize with resource dictionaries">
+    Split large XAML files into themed resource dictionaries.
+  </Step>
+  
+  <Step title="Leverage design-time attributes">
+    Use `d:DesignWidth`, `Design.DataContext` for better previewer experience.
+  </Step>
+  
+  <Step title="Prefer XAML for UI, C# for logic">
+    Keep event handlers and business logic in code, structure in XAML.
+  </Step>
+</Steps>
+
+## Related Topics
+
+- [Data Binding](/concepts/data-binding) - Connecting XAML to data
+- [Styling and Theming](/concepts/styling-theming) - Advanced styling concepts
+- [MVVM Pattern](/concepts/mvvm-pattern) - Architectural pattern for XAML apps
+- [Framework Architecture](/concepts/architecture) - Understanding the foundation

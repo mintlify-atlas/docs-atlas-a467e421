@@ -1,0 +1,294 @@
+---
+title: TextBox
+description: A control for displaying and editing unformatted text with support for selection, undo/redo, and clipboard operations.
+---
+
+A control that can be used to display or edit unformatted text.
+
+## Namespace
+
+```csharp
+Avalonia.Controls
+```
+
+## Inheritance
+
+`Control` → `TemplatedControl` → `TextBox`
+
+## Properties
+
+<ParamField path="Text" type="string?">
+  Gets or sets the text content of the TextBox. Supports two-way binding.
+</ParamField>
+
+<ParamField path="AcceptsReturn" type="bool">
+  Gets or sets whether the TextBox allows and displays newline or return characters (multi-line mode).
+</ParamField>
+
+<ParamField path="AcceptsTab" type="bool">
+  Gets or sets whether the TextBox allows and displays tabs.
+</ParamField>
+
+<ParamField path="IsReadOnly" type="bool">
+  Gets or sets whether this TextBox is read-only.
+</ParamField>
+
+<ParamField path="PasswordChar" type="char">
+  Gets or sets the character that should be used for password masking.
+</ParamField>
+
+<ParamField path="CaretIndex" type="int">
+  Gets or sets the index of the text caret.
+</ParamField>
+
+<ParamField path="SelectionStart" type="int">
+  Gets or sets the starting position of the text selected in the TextBox.
+</ParamField>
+
+<ParamField path="SelectionEnd" type="int">
+  Gets or sets the end position of the text selected in the TextBox.
+</ParamField>
+
+<ParamField path="SelectedText" type="string">
+  Gets or sets the text selected in the TextBox.
+</ParamField>
+
+<ParamField path="MaxLength" type="int">
+  Gets or sets the maximum number of characters that the TextBox can accept. This constraint only applies for manually entered (user-inputted) text.
+</ParamField>
+
+<ParamField path="MaxLines" type="int">
+  Gets or sets the maximum number of visible lines to size to.
+</ParamField>
+
+<ParamField path="MinLines" type="int">
+  Gets or sets the minimum number of visible lines to size to.
+</ParamField>
+
+<ParamField path="TextAlignment" type="TextAlignment">
+  Gets or sets the text alignment. Values: `Left`, `Center`, `Right`, `Justify`.
+</ParamField>
+
+<ParamField path="TextWrapping" type="TextWrapping">
+  Gets or sets the text wrapping mode. Values: `NoWrap`, `Wrap`, `WrapWithOverflow`.
+</ParamField>
+
+<ParamField path="PlaceholderText" type="string?">
+  Gets or sets the placeholder or descriptive text that is displayed even if the Text property is not yet set.
+</ParamField>
+
+<ParamField path="PlaceholderForeground" type="IBrush?">
+  Gets or sets the brush used for the foreground color of the placeholder text.
+</ParamField>
+
+<ParamField path="UseFloatingPlaceholder" type="bool">
+  Gets or sets whether the PlaceholderText will still be shown above the Text even after a text value is set.
+</ParamField>
+
+<ParamField path="SelectionBrush" type="IBrush?">
+  Gets or sets a brush that is used to highlight selected text.
+</ParamField>
+
+<ParamField path="SelectionForegroundBrush" type="IBrush?">
+  Gets or sets a brush that is used for the foreground of selected text.
+</ParamField>
+
+<ParamField path="CaretBrush" type="IBrush?">
+  Gets or sets a brush that is used for the text caret.
+</ParamField>
+
+<ParamField path="IsUndoEnabled" type="bool">
+  Gets or sets whether undo/redo is enabled. Default is `true`.
+</ParamField>
+
+<ParamField path="UndoLimit" type="int">
+  Gets or sets the maximum number of items that can reside in the Undo stack.
+</ParamField>
+
+<ParamField path="CanCut" type="bool">
+  Gets whether the Cut command can be executed. Read-only.
+</ParamField>
+
+<ParamField path="CanCopy" type="bool">
+  Gets whether the Copy command can be executed. Read-only.
+</ParamField>
+
+<ParamField path="CanPaste" type="bool">
+  Gets whether the Paste command can be executed. Read-only.
+</ParamField>
+
+<ParamField path="CanUndo" type="bool">
+  Gets whether the undo stack has an action that can be undone. Read-only.
+</ParamField>
+
+<ParamField path="CanRedo" type="bool">
+  Gets whether the redo stack has an action that can be redone. Read-only.
+</ParamField>
+
+## Events
+
+<ResponseField name="TextChanged" type="EventHandler<TextChangedEventArgs>">
+  Occurs asynchronously after text changes and the new text is rendered.
+</ResponseField>
+
+<ResponseField name="TextChanging" type="EventHandler<TextChangingEventArgs>">
+  Occurs synchronously when text starts to change but before it is rendered. This event occurs just after the Text property value has been updated.
+</ResponseField>
+
+<ResponseField name="CopyingToClipboard" type="EventHandler<RoutedEventArgs>">
+  Raised when content is being copied to the clipboard.
+</ResponseField>
+
+<ResponseField name="CuttingToClipboard" type="EventHandler<RoutedEventArgs>">
+  Raised when content is being cut to the clipboard.
+</ResponseField>
+
+<ResponseField name="PastingFromClipboard" type="EventHandler<RoutedEventArgs>">
+  Raised when content is being pasted from the clipboard.
+</ResponseField>
+
+## Methods
+
+<ResponseField name="Cut()" type="void">
+  Cuts the current text onto the clipboard.
+</ResponseField>
+
+<ResponseField name="Copy()" type="void">
+  Copies the current text onto the clipboard.
+</ResponseField>
+
+<ResponseField name="Paste()" type="void">
+  Pastes the current clipboard text content into the TextBox.
+</ResponseField>
+
+<ResponseField name="ClearSelection()" type="void">
+  Clears the current selection, maintaining the CaretIndex.
+</ResponseField>
+
+<ResponseField name="SelectAll()" type="void">
+  Selects all text in the TextBox.
+</ResponseField>
+
+<ResponseField name="GetLineCount()" type="int">
+  Gets the number of lines in the TextBox, or -1 if no layout information is available.
+</ResponseField>
+
+## Template Parts
+
+<ResponseField name="PART_TextPresenter" type="TextPresenter" required>
+  The text presenter that displays the text. Required.
+</ResponseField>
+
+<ResponseField name="PART_ScrollViewer" type="ScrollViewer">
+  Optional scroll viewer for scrolling text content.
+</ResponseField>
+
+## Usage
+
+### XAML Example - Basic TextBox
+
+```xml
+<TextBox Text="{Binding UserName}" 
+         PlaceholderText="Enter your name"
+         Width="200" />
+```
+
+### XAML Example - Multi-line TextBox
+
+```xml
+<TextBox AcceptsReturn="True"
+         TextWrapping="Wrap"
+         Height="100"
+         PlaceholderText="Enter description..." />
+```
+
+### XAML Example - Password TextBox
+
+```xml
+<TextBox PasswordChar="•"
+         PlaceholderText="Enter password" />
+```
+
+### XAML Example - Read-Only TextBox
+
+```xml
+<TextBox Text="{Binding Status}"
+         IsReadOnly="True"
+         Background="LightGray" />
+```
+
+### C# Example - Text Binding
+
+```csharp
+var textBox = new TextBox
+{
+    PlaceholderText = "Enter text here",
+    MaxLength = 100
+};
+
+textBox.TextChanged += (sender, e) => 
+{
+    Debug.WriteLine($"Text changed to: {textBox.Text}");
+};
+```
+
+### C# Example - Selection
+
+```csharp
+var textBox = new TextBox { Text = "Hello World" };
+
+// Select "World"
+textBox.SelectionStart = 6;
+textBox.SelectionEnd = 11;
+
+// Or select all
+textBox.SelectAll();
+
+// Get selected text
+string selected = textBox.SelectedText; // "World"
+```
+
+### Clipboard Operations
+
+```csharp
+var textBox = new TextBox();
+
+// Cut
+if (textBox.CanCut)
+{
+    textBox.Cut();
+}
+
+// Copy
+if (textBox.CanCopy)
+{
+    textBox.Copy();
+}
+
+// Paste
+if (textBox.CanPaste)
+{
+    textBox.Paste();
+}
+```
+
+### Validation Example
+
+```xml
+<TextBox Text="{Binding Email}" 
+         PlaceholderText="email@example.com">
+  <DataValidationErrors.Error>
+    <TextBlock Text="{Binding}" Foreground="Red" />
+  </DataValidationErrors.Error>
+</TextBox>
+```
+
+## Source File
+
+`TextBox.cs:1-1400+`
+
+## See Also
+
+- [TextBlock](https://docs.avaloniaui.net/docs/reference/controls/textblock) - Read-only text display
+- [AutoCompleteBox](https://docs.avaloniaui.net/docs/reference/controls/autocompletebox) - TextBox with suggestions
+- [MaskedTextBox](https://docs.avaloniaui.net/docs/reference/controls/maskedtextbox) - TextBox with input masking

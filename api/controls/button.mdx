@@ -1,0 +1,204 @@
+---
+title: Button
+description: A standard button control with click handling, command support, and flyout capabilities.
+---
+
+A standard button control that responds to user clicks and can execute commands.
+
+## Namespace
+
+```csharp
+Avalonia.Controls
+```
+
+## Inheritance
+
+`Control` → `TemplatedControl` → `ContentControl` → `Button`
+
+## Properties
+
+<ParamField path="ClickMode" type="ClickMode">
+  Gets or sets a value indicating how the button reacts to clicks. Values: `Release` (default) or `Press`.
+</ParamField>
+
+<ParamField path="Command" type="ICommand?">
+  Gets or sets an ICommand to be invoked when the button is clicked.
+</ParamField>
+
+<ParamField path="CommandParameter" type="object?">
+  Gets or sets a parameter to be passed to the Command.
+</ParamField>
+
+<ParamField path="HotKey" type="KeyGesture?">
+  Gets or sets a KeyGesture associated with this control.
+</ParamField>
+
+<ParamField path="IsDefault" type="bool">
+  Gets or sets a value indicating whether the button is the default button for the window (activated by Enter key).
+</ParamField>
+
+<ParamField path="IsCancel" type="bool">
+  Gets or sets a value indicating whether the button is the Cancel button for the window (activated by Escape key).
+</ParamField>
+
+<ParamField path="IsPressed" type="bool">
+  Gets a value indicating whether the button is currently pressed. Read-only.
+</ParamField>
+
+<ParamField path="Flyout" type="FlyoutBase?">
+  Gets or sets the Flyout that should be shown with this button.
+</ParamField>
+
+## Events
+
+<ResponseField name="Click" type="EventHandler<RoutedEventArgs>">
+  Raised when the user clicks the button.
+</ResponseField>
+
+## Methods
+
+<ResponseField name="OpenFlyout()" type="void">
+  Opens the button's flyout (if set).
+</ResponseField>
+
+<ResponseField name="CloseFlyout()" type="void">
+  Closes the button's flyout (if open).
+</ResponseField>
+
+## Protected Methods
+
+<ResponseField name="OnClick()" type="void">
+  Invokes the Click event. Override to customize click behavior.
+</ResponseField>
+
+<ResponseField name="OnFlyoutOpened()" type="void">
+  Invoked when the button's flyout is opened. Override to add custom logic.
+</ResponseField>
+
+<ResponseField name="OnFlyoutClosed()" type="void">
+  Invoked when the button's flyout is closed. Override to add custom logic.
+</ResponseField>
+
+## Usage
+
+### XAML Example - Basic Button
+
+```xml
+<Button Content="Click Me" 
+        Click="Button_Click" />
+```
+
+### XAML Example - Command Binding
+
+```xml
+<Button Content="Save" 
+        Command="{Binding SaveCommand}"
+        CommandParameter="{Binding CurrentItem}" />
+```
+
+### XAML Example - Default/Cancel Buttons
+
+```xml
+<StackPanel>
+  <Button Content="OK" 
+          IsDefault="True"
+          Command="{Binding OkCommand}" />
+  <Button Content="Cancel" 
+          IsCancel="True"
+          Command="{Binding CancelCommand}" />
+</StackPanel>
+```
+
+### XAML Example - With Flyout
+
+```xml
+<Button Content="Options">
+  <Button.Flyout>
+    <MenuFlyout>
+      <MenuItem Header="Option 1" />
+      <MenuItem Header="Option 2" />
+      <MenuItem Header="Option 3" />
+    </MenuFlyout>
+  </Button.Flyout>
+</Button>
+```
+
+### C# Example - Event Handler
+
+```csharp
+var button = new Button
+{
+    Content = "Click Me"
+};
+
+button.Click += (sender, e) => 
+{
+    Debug.WriteLine("Button clicked!");
+};
+```
+
+### C# Example - Command Pattern
+
+```csharp
+public class ViewModel : ViewModelBase
+{
+    public ICommand SaveCommand { get; }
+    
+    public ViewModel()
+    {
+        SaveCommand = ReactiveCommand.Create(() => 
+        {
+            // Save logic here
+            SaveData();
+        });
+    }
+    
+    private void SaveData()
+    {
+        // Implementation
+    }
+}
+
+// In view
+var button = new Button
+{
+    Content = "Save",
+    [!Button.CommandProperty] = new Binding("SaveCommand")
+};
+```
+
+### Hotkey Example
+
+```xml
+<Button Content="_Save" 
+        HotKey="Ctrl+S"
+        Command="{Binding SaveCommand}" />
+```
+
+### Custom Click Mode
+
+```xml
+<Button Content="Press Me" 
+        ClickMode="Press"
+        Click="Button_Click" />
+```
+
+## ClickMode Enum
+
+<ResponseField name="Release">
+  The Click event is raised when the pointer is released (default behavior).
+</ResponseField>
+
+<ResponseField name="Press">
+  The Click event is raised when the pointer is pressed.
+</ResponseField>
+
+## Source File
+
+`Button.cs:1-756`
+
+## See Also
+
+- [RepeatButton](https://docs.avaloniaui.net/docs/reference/controls/repeatbutton) - Button that repeats clicks
+- [ToggleButton](https://docs.avaloniaui.net/docs/reference/controls/togglebutton) - Button with checked state
+- [ICommand](https://docs.avaloniaui.net/docs/basics/user-interface/command) - Command interface

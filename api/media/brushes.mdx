@@ -1,0 +1,352 @@
+---
+title: Brush Types
+description: API reference for brushes in Avalonia UI media system
+---
+
+Brushes describe how an area is painted in Avalonia UI. The framework provides several brush types for solid colors, gradients, images, and more.
+
+## IBrush Interface
+
+Base interface for all brushes.
+
+### Properties
+
+<ParamField path="Opacity" type="double">
+  Gets the opacity of the brush. Values range from 0.0 (fully transparent) to 1.0 (fully opaque).
+</ParamField>
+
+<ParamField path="Transform" type="ITransform?">
+  Gets the transform applied to the brush. Can be used to rotate, scale, or translate the brush pattern.
+</ParamField>
+
+<ParamField path="TransformOrigin" type="RelativePoint">
+  Gets the origin point for the brush transform, specified as a relative point (e.g., center, top-left).
+</ParamField>
+
+## SolidColorBrush
+
+Fills an area with a solid color.
+
+### Properties
+
+<ParamField path="Color" type="Color">
+  Gets or sets the color of the brush.
+</ParamField>
+
+### Constructors
+
+```csharp
+// Default constructor
+var brush = new SolidColorBrush();
+
+// From Color with optional opacity
+var brush = new SolidColorBrush(Colors.Blue, 0.5);
+
+// From uint color value
+var brush = new SolidColorBrush(0xFF0000FF); // ARGB format
+```
+
+### Methods
+
+<ResponseField name="Parse" type="static SolidColorBrush">
+  Parses a color string and returns a mutable SolidColorBrush.
+  
+  ```csharp
+  var brush = SolidColorBrush.Parse("#FF0000");
+  var brush2 = SolidColorBrush.Parse("Red");
+  ```
+</ResponseField>
+
+### Usage Examples
+
+```csharp
+// Create solid color brushes
+var redBrush = new SolidColorBrush(Colors.Red);
+var semiTransparentBlue = new SolidColorBrush(Colors.Blue, 0.5);
+var customColor = new SolidColorBrush(Color.FromRgb(120, 200, 80));
+
+// Use in XAML
+```
+
+```xml
+<Border Background="Red" />
+<Border Background="#FF0000" />
+<Border>
+    <Border.Background>
+        <SolidColorBrush Color="Blue" Opacity="0.5" />
+    </Border.Background>
+</Border>
+```
+
+## LinearGradientBrush
+
+Draws with a linear gradient that transitions between colors along a line.
+
+### Properties
+
+<ParamField path="StartPoint" type="RelativePoint">
+  Gets or sets the start point for the gradient. Default is `RelativePoint.TopLeft` (0,0).
+</ParamField>
+
+<ParamField path="EndPoint" type="RelativePoint">
+  Gets or sets the end point for the gradient. Default is `RelativePoint.BottomRight` (1,1).
+</ParamField>
+
+<ParamField path="GradientStops" type="GradientStops">
+  Gets or sets the collection of gradient stops that define the colors and positions in the gradient.
+</ParamField>
+
+<ParamField path="SpreadMethod" type="GradientSpreadMethod">
+  Gets or sets how the gradient fills space outside the gradient vector. Values: `Pad` (default), `Reflect`, `Repeat`.
+</ParamField>
+
+### Usage Examples
+
+```csharp
+// Create a horizontal gradient from red to blue
+var gradient = new LinearGradientBrush
+{
+    StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+    EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
+    GradientStops =
+    {
+        new GradientStop { Color = Colors.Red, Offset = 0 },
+        new GradientStop { Color = Colors.Blue, Offset = 1 }
+    }
+};
+```
+
+```xml
+<!-- Vertical gradient -->
+<Border>
+    <Border.Background>
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Offset="0" Color="Yellow" />
+            <GradientStop Offset="1" Color="Orange" />
+        </LinearGradientBrush>
+    </Border.Background>
+</Border>
+
+<!-- Diagonal gradient with multiple stops -->
+<Rectangle>
+    <Rectangle.Fill>
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="Red" />
+            <GradientStop Offset="0.5" Color="Yellow" />
+            <GradientStop Offset="1" Color="Green" />
+        </LinearGradientBrush>
+    </Rectangle.Fill>
+</Rectangle>
+```
+
+## RadialGradientBrush
+
+Paints an area with a radial gradient that radiates from a center point.
+
+### Properties
+
+<ParamField path="Center" type="RelativePoint">
+  Gets or sets the center point of the gradient. Default is `RelativePoint.Center` (0.5, 0.5).
+</ParamField>
+
+<ParamField path="GradientOrigin" type="RelativePoint">
+  Gets or sets the location of the focal point that defines the beginning of the gradient. Default is `RelativePoint.Center`.
+</ParamField>
+
+<ParamField path="RadiusX" type="RelativeScalar">
+  Gets or sets the horizontal radius of the outermost circle. Default is 0.5 (50%).
+</ParamField>
+
+<ParamField path="RadiusY" type="RelativeScalar">
+  Gets or sets the vertical radius of the outermost circle. Default is 0.5 (50%).
+</ParamField>
+
+<ParamField path="GradientStops" type="GradientStops">
+  Gets or sets the gradient stops.
+</ParamField>
+
+### Usage Examples
+
+```csharp
+// Create a radial gradient from white center to blue edge
+var radialGradient = new RadialGradientBrush
+{
+    Center = RelativePoint.Center,
+    GradientOrigin = RelativePoint.Center,
+    RadiusX = RelativeScalar.Middle,
+    RadiusY = RelativeScalar.Middle,
+    GradientStops =
+    {
+        new GradientStop { Color = Colors.White, Offset = 0 },
+        new GradientStop { Color = Colors.Blue, Offset = 1 }
+    }
+};
+```
+
+```xml
+<!-- Radial gradient spotlight effect -->
+<Ellipse>
+    <Ellipse.Fill>
+        <RadialGradientBrush GradientOrigin="30%,30%" Center="50%,50%">
+            <GradientStop Offset="0" Color="White" />
+            <GradientStop Offset="0.5" Color="LightBlue" />
+            <GradientStop Offset="1" Color="DarkBlue" />
+        </RadialGradientBrush>
+    </Ellipse.Fill>
+</Ellipse>
+```
+
+## ConicGradientBrush
+
+Creates a gradient that sweeps around a center point.
+
+### Properties
+
+<ParamField path="Center" type="RelativePoint">
+  Gets or sets the center point of the conic gradient.
+</ParamField>
+
+<ParamField path="Angle" type="double">
+  Gets or sets the starting angle in degrees.
+</ParamField>
+
+### Usage Examples
+
+```xml
+<!-- Color wheel effect -->
+<Ellipse>
+    <Ellipse.Fill>
+        <ConicGradientBrush Center="50%,50%">
+            <GradientStop Offset="0" Color="Red" />
+            <GradientStop Offset="0.17" Color="Yellow" />
+            <GradientStop Offset="0.33" Color="Green" />
+            <GradientStop Offset="0.5" Color="Cyan" />
+            <GradientStop Offset="0.67" Color="Blue" />
+            <GradientStop Offset="0.83" Color="Magenta" />
+            <GradientStop Offset="1" Color="Red" />
+        </ConicGradientBrush>
+    </Ellipse.Fill>
+</Ellipse>
+```
+
+## ImageBrush
+
+Paints an area with an image.
+
+### Properties
+
+<ParamField path="Source" type="IImageBrushSource?">
+  Gets or sets the image to draw. Can be a `Bitmap` or other image source.
+</ParamField>
+
+<ParamField path="Stretch" type="Stretch">
+  Gets or sets how the image is stretched to fill the area. Values: `None`, `Fill`, `Uniform`, `UniformToFill`.
+</ParamField>
+
+<ParamField path="TileMode" type="TileMode">
+  Gets or sets how the image is tiled. Values: `None`, `Tile`, `FlipX`, `FlipY`, `FlipXY`.
+</ParamField>
+
+<ParamField path="AlignmentX" type="AlignmentX">
+  Gets or sets the horizontal alignment. Values: `Left`, `Center`, `Right`.
+</ParamField>
+
+<ParamField path="AlignmentY" type="AlignmentY">
+  Gets or sets the vertical alignment. Values: `Top`, `Center`, `Bottom`.
+</ParamField>
+
+### Usage Examples
+
+```csharp
+var imageBrush = new ImageBrush(new Bitmap("pattern.png"))
+{
+    Stretch = Stretch.Uniform,
+    TileMode = TileMode.Tile
+};
+```
+
+```xml
+<Border>
+    <Border.Background>
+        <ImageBrush Source="/Assets/background.png" 
+                    Stretch="UniformToFill" />
+    </Border.Background>
+</Border>
+
+<!-- Tiled pattern -->
+<Rectangle>
+    <Rectangle.Fill>
+        <ImageBrush Source="/Assets/pattern.png" 
+                    TileMode="Tile"
+                    Stretch="None" />
+    </Rectangle.Fill>
+</Rectangle>
+```
+
+## VisualBrush
+
+Paints an area with a visual element.
+
+### Properties
+
+<ParamField path="Visual" type="Visual?">
+  Gets or sets the visual element to use as the brush content.
+</ParamField>
+
+### Usage Examples
+
+```xml
+<!-- Mirror effect -->
+<StackPanel>
+    <Border x:Name="Original" Background="LightBlue" Padding="20">
+        <TextBlock>Original Content</TextBlock>
+    </Border>
+    
+    <Border Height="100">
+        <Border.Background>
+            <VisualBrush Visual="{Binding #Original}"
+                        Stretch="Uniform" />
+        </Border.Background>
+    </Border>
+</StackPanel>
+```
+
+## Predefined Brushes
+
+The `Brushes` class provides predefined solid color brushes:
+
+```csharp
+var red = Brushes.Red;
+var blue = Brushes.Blue;
+var transparent = Brushes.Transparent;
+var white = Brushes.White;
+var black = Brushes.Black;
+// ... and many more standard colors
+```
+
+## Transform Brushes
+
+All brushes support transformations:
+
+```xml
+<Border>
+    <Border.Background>
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+            <LinearGradientBrush.Transform>
+                <RotateTransform Angle="45" />
+            </LinearGradientBrush.Transform>
+            <GradientStop Offset="0" Color="Red" />
+            <GradientStop Offset="1" Color="Blue" />
+        </LinearGradientBrush>
+    </Border.Background>
+</Border>
+```
+
+## Best Practices
+
+1. **Use Immutable Brushes**: For better performance, use immutable brushes from `Brushes` class when possible
+2. **Reuse Brush Instances**: Create brush instances once and reuse them across multiple elements
+3. **Resource Brushes**: Define commonly used brushes in resource dictionaries
+4. **Gradient Performance**: Complex gradients with many stops can impact performance
+5. **Image Brush Optimization**: Use appropriately sized images for `ImageBrush` to avoid memory overhead
+6. **Opacity vs Alpha**: Use brush `Opacity` property for animations, alpha channel in `Color` for static transparency

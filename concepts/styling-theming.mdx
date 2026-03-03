@@ -1,0 +1,604 @@
+---
+title: Styling and Theming System
+description: Master Avalonia's powerful CSS-like styling system, themes, and resource management
+---
+
+Avalonia's styling system provides a flexible, CSS-like approach to defining the appearance of your application, with built-in support for themes, selectors, and dynamic styling.
+
+## Styling Fundamentals
+
+Styles in Avalonia separate appearance from structure, allowing you to define visual properties centrally and apply them consistently.
+
+### Style Structure
+
+A style consists of:
+- **Selector**: Defines which controls the style applies to
+- **Setters**: Define property values
+- **Resources**: Reusable values
+
+```xml Basic Style
+<Window.Styles>
+    <Style Selector="Button">
+        <Setter Property="Background" Value="#007ACC" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="CornerRadius" Value="4" />
+    </Style>
+</Window.Styles>
+
+<Button Content="Styled Button" />
+```
+
+## Styles Class Implementation
+
+Avalonia's `Styles` class is a collection that manages style application:
+
+```csharp Styles.cs (Simplified from source)
+using Avalonia.Collections;
+using Avalonia.Styling;
+
+public class Styles : AvaloniaObject,
+    IAvaloniaList<IStyle>,
+    IStyle,
+    IResourceProvider
+{
+    private readonly AvaloniaList<IStyle> _styles = new();
+    private IResourceDictionary? _resources;
+    
+    // Resource dictionary for this style collection
+    public IResourceDictionary Resources
+    {
+        get => _resources ?? (Resources = new ResourceDictionary());
+        set => _resources = value;
+    }
+    
+    // Add styles to collection
+    public void Add(IStyle item) => _styles.Add(item);
+    
+    // Try to find a resource
+    public bool TryGetResource(object key, ThemeVariant? theme, out object? value)
+    {
+        // Check local resources first
+        if (_resources != null && _resources.TryGetResource(key, theme, out value))
+            return true;
+        
+        // Then check child styles
+        for (var i = Count - 1; i >= 0; --i)
+        {
+            if (this[i].TryGetResource(key, theme, out value))
+                return true;
+        }
+        
+        value = null;
+        return false;
+    }
+}
+```
+
+## Selectors
+
+Selectors determine which elements a style applies to, using CSS-like syntax:
+
+### Type Selectors
+
+<Tabs>
+  <Tab title="Basic Type">
+    ```xml
+    <!-- Applies to all Buttons -->
+    <Style Selector="Button">
+        <Setter Property="Background" Value="Blue" />
+    </Style>
+    ```
+  </Tab>
+  
+  <Tab title="Class Selector">
+    ```xml
+    <!-- Applies to Buttons with 'primary' class -->
+    <Style Selector="Button.primary">
+        <Setter Property="Background" Value="#007ACC" />
+    </Style>
+    
+    <Button Classes="primary" Content="Primary" />
+    ```
+  </Tab>
+  
+  <Tab title="Multiple Classes">
+    ```xml
+    <!-- Requires both classes -->
+    <Style Selector="Button.primary.large">
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="Padding" Value="16,8" />
+    </Style>
+    
+    <Button Classes="primary large" Content="Large Primary" />
+    ```
+  </Tab>
+  
+  <Tab title="Name Selector">
+    ```xml
+    <!-- Applies to element with specific name -->
+    <Style Selector="#SubmitButton">
+        <Setter Property="Background" Value="Green" />
+    </Style>
+    
+    <Button Name="SubmitButton" Content="Submit" />
+    ```
+  </Tab>
+</Tabs>
+
+### Pseudo-classes
+
+Style elements based on their state:
+
+```xml Pseudo-class Selectors
+<Window.Styles>
+    <!-- Normal state -->
+    <Style Selector="Button.primary">
+        <Setter Property="Background" Value="#007ACC" />
+    </Style>
+    
+    <!-- Hover state -->
+    <Style Selector="Button.primary:pointerover">
+        <Setter Property="Background" Value="#005A9E" />
+    </Style>
+    
+    <!-- Pressed state -->
+    <Style Selector="Button.primary:pressed">
+        <Setter Property="Background" Value="#004578" />
+    </Style>
+    
+    <!-- Disabled state -->
+    <Style Selector="Button.primary:disabled">
+        <Setter Property="Opacity" Value="0.5" />
+    </Style>
+    
+    <!-- Focused state -->
+    <Style Selector="TextBox:focus">
+        <Setter Property="BorderBrush" Value="#007ACC" />
+        <Setter Property="BorderThickness" Value="2" />
+    </Style>
+</Window.Styles>
+```
+
+<Info>
+Common pseudo-classes: `:pointerover`, `:pressed`, `:disabled`, `:focus`, `:selected`, `:checked`
+</Info>
+
+### Descendant and Child Selectors
+
+<CodeGroup>
+```xml Descendant Selector (Space)
+<!-- Applies to TextBlocks anywhere inside StackPanel -->
+<Style Selector="StackPanel TextBlock">
+    <Setter Property="Margin" Value="0,4" />
+</Style>
+
+<StackPanel>
+    <TextBlock Text="Styled" />
+    <Border>
+        <TextBlock Text="Also styled" />
+    </Border>
+</StackPanel>
+```
+
+```xml Direct Child Selector (>)
+<!-- Applies only to direct children -->
+<Style Selector="StackPanel > TextBlock">
+    <Setter Property="FontWeight" Value="Bold" />
+</Style>
+
+<StackPanel>
+    <TextBlock Text="Styled (direct child)" />
+    <Border>
+        <TextBlock Text="Not styled (not direct child)" />
+    </Border>
+</StackPanel>
+```
+
+```xml Template Selector (^)
+<!-- Styles elements in control template -->
+<Style Selector="Button > Border">
+    <Setter Property="CornerRadius" Value="4" />
+</Style>
+```
+</CodeGroup>
+
+### Selector Combinators
+
+```xml Advanced Selectors
+<!-- OR selector -->
+<Style Selector="Button.primary, Button.secondary">
+    <Setter Property="Padding" Value="12,6" />
+</Style>
+
+<!-- AND with pseudo-class -->
+<Style Selector="Button.primary:pointerover">
+    <Setter Property="Background" Value="#005A9E" />
+</Style>
+
+<!-- NOT selector -->
+<Style Selector="Button:not(.primary)">
+    <Setter Property="Background" Value="Gray" />
+</Style>
+
+<!-- Nth-child -->
+<Style Selector="ListBoxItem:nth-child(2n)">
+    <Setter Property="Background" Value="#F0F0F0" />
+</Style>
+```
+
+## Resources
+
+Resources are reusable values referenced throughout your application:
+
+### Resource Types
+
+<Tabs>
+  <Tab title="Colors & Brushes">
+    ```xml
+    <Window.Resources>
+        <!-- Color resource -->
+        <Color x:Key="PrimaryColor">#007ACC</Color>
+        
+        <!-- Brush resources -->
+        <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource PrimaryColor}" />
+        <SolidColorBrush x:Key="AccentBrush" Color="#68217A" />
+        
+        <!-- Gradient brush -->
+        <LinearGradientBrush x:Key="GradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#007ACC" Offset="0" />
+            <GradientStop Color="#68217A" Offset="1" />
+        </LinearGradientBrush>
+    </Window.Resources>
+    
+    <Button Background="{StaticResource PrimaryBrush}" />
+    ```
+  </Tab>
+  
+  <Tab title="Geometry & Paths">
+    ```xml
+    <Window.Resources>
+        <StreamGeometry x:Key="CheckIcon">M 0,4 L 3,7 L 8,0</StreamGeometry>
+        
+        <PathIcon x:Key="SettingsIcon" 
+                  Data="M12,8A4,4 0 0,1 8,12A4,4 0 0,1 4,8A4,4 0 0,1 8,4A4,4 0 0,1 12,8M8,0A8,8 0 0,0 0,8A8,8 0 0,0 8,16A8,8 0 0,0 16,8A8,8 0 0,0 8,0Z" />
+    </Window.Resources>
+    
+    <Path Data="{StaticResource CheckIcon}" Fill="Green" />
+    ```
+  </Tab>
+  
+  <Tab title="Templates">
+    ```xml
+    <Window.Resources>
+        <DataTemplate x:Key="PersonTemplate">
+            <StackPanel>
+                <TextBlock Text="{Binding Name}" FontWeight="Bold" />
+                <TextBlock Text="{Binding Email}" />
+            </StackPanel>
+        </DataTemplate>
+    </Window.Resources>
+    
+    <ContentControl Content="{Binding Person}"
+                    ContentTemplate="{StaticResource PersonTemplate}" />
+    ```
+  </Tab>
+  
+  <Tab title="Complex Objects">
+    ```xml
+    <Window.Resources>
+        <Thickness x:Key="StandardMargin">16</Thickness>
+        <CornerRadius x:Key="ButtonCorners">4</CornerRadius>
+        <FontFamily x:Key="HeaderFont">Segoe UI</FontFamily>
+    </Window.Resources>
+    
+    <Button Margin="{StaticResource StandardMargin}"
+            CornerRadius="{StaticResource ButtonCorners}" />
+    ```
+  </Tab>
+</Tabs>
+
+### StaticResource vs DynamicResource
+
+<CodeGroup>
+```xml StaticResource
+<!-- Resolved once at load time -->
+<Button Background="{StaticResource PrimaryBrush}" />
+
+<!-- Better performance -->
+<!-- Use for resources that don't change -->
+```
+
+```xml DynamicResource
+<!-- Re-evaluated when resource changes -->
+<Button Background="{DynamicResource ThemeBackgroundBrush}" />
+
+<!-- Required for theme switching -->
+<!-- Slight performance overhead -->
+```
+</CodeGroup>
+
+<Tip>
+Use `StaticResource` for static values (colors, margins) and `DynamicResource` for theme-aware resources.
+</Tip>
+
+### Resource Dictionaries
+
+Organize resources in separate files:
+
+<CodeGroup>
+```xml Styles/Colors.axaml
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Light theme colors -->
+    <Color x:Key="BackgroundColor">#FFFFFF</Color>
+    <Color x:Key="ForegroundColor">#000000</Color>
+    <Color x:Key="PrimaryColor">#007ACC</Color>
+    
+    <SolidColorBrush x:Key="BackgroundBrush" Color="{StaticResource BackgroundColor}" />
+    <SolidColorBrush x:Key="ForegroundBrush" Color="{StaticResource ForegroundColor}" />
+    <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource PrimaryColor}" />
+</ResourceDictionary>
+```
+
+```xml App.axaml
+<Application xmlns="https://github.com/avaloniaui"
+             x:Class="MyApp.App">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="/Styles/Colors.axaml" />
+                <ResourceInclude Source="/Styles/Buttons.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
+```
+</CodeGroup>
+
+## Theme Support
+
+Avalonia provides built-in light and dark theme support:
+
+### Theme Variants
+
+```csharp Theme Variants
+public class ThemeVariant
+{
+    public static readonly ThemeVariant Light;
+    public static readonly ThemeVariant Dark;
+    public static readonly ThemeVariant Default; // System preference
+}
+```
+
+### Setting Application Theme
+
+<Tabs>
+  <Tab title="In XAML">
+    ```xml App.axaml
+    <Application xmlns="https://github.com/avaloniaui"
+                 x:Class="MyApp.App"
+                 RequestedThemeVariant="Dark">
+        <!-- App content -->
+    </Application>
+    ```
+  </Tab>
+  
+  <Tab title="In Code">
+    ```csharp
+    using Avalonia;
+    using Avalonia.Styling;
+    
+    // Set theme
+    if (Application.Current is App app)
+    {
+        app.RequestedThemeVariant = ThemeVariant.Dark;
+    }
+    
+    // Get actual theme
+    var actualTheme = Application.Current?.ActualThemeVariant;
+    ```
+  </Tab>
+  
+  <Tab title="System Default">
+    ```xml
+    <!-- Follow system theme -->
+    <Application RequestedThemeVariant="Default">
+        <!-- Automatically switches with OS theme -->
+    </Application>
+    ```
+  </Tab>
+</Tabs>
+
+### Theme-Aware Resources
+
+```xml Theme-Specific Resources
+<ResourceDictionary>
+    <!-- Light theme -->
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="BackgroundBrush">#FFFFFF</SolidColorBrush>
+            <SolidColorBrush x:Key="ForegroundBrush">#000000</SolidColorBrush>
+        </ResourceDictionary>
+        
+        <!-- Dark theme -->
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="BackgroundBrush">#1E1E1E</SolidColorBrush>
+            <SolidColorBrush x:Key="ForegroundBrush">#FFFFFF</SolidColorBrush>
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>
+
+<!-- Use with DynamicResource -->
+<Border Background="{DynamicResource BackgroundBrush}" />
+```
+
+### Fluent Theme
+
+Avalonia includes a Fluent Design theme:
+
+```xml Using Fluent Theme
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:sty="using:Avalonia.Themes.Fluent"
+             x:Class="MyApp.App">
+    <Application.Styles>
+        <sty:FluentTheme />
+    </Application.Styles>
+</Application>
+```
+
+### Custom Theme
+
+<CodeGroup>
+```xml CustomTheme.axaml
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    
+    <!-- Define color palette -->
+    <Style>
+        <Style.Resources>
+            <ResourceDictionary>
+                <ResourceDictionary.ThemeDictionaries>
+                    <ResourceDictionary x:Key="Light">
+                        <Color x:Key="SystemAccentColor">#007ACC</Color>
+                        <SolidColorBrush x:Key="SystemAccentBrush" Color="{StaticResource SystemAccentColor}" />
+                    </ResourceDictionary>
+                    
+                    <ResourceDictionary x:Key="Dark">
+                        <Color x:Key="SystemAccentColor">#0098FF</Color>
+                        <SolidColorBrush x:Key="SystemAccentBrush" Color="{StaticResource SystemAccentColor}" />
+                    </ResourceDictionary>
+                </ResourceDictionary.ThemeDictionaries>
+            </ResourceDictionary>
+        </Style.Resources>
+    </Style>
+    
+    <!-- Apply styles -->
+    <Style Selector="Button">
+        <Setter Property="Background" Value="{DynamicResource SystemAccentBrush}" />
+    </Style>
+</Styles>
+```
+
+```xml App.axaml
+<Application.Styles>
+    <StyleInclude Source="/Themes/CustomTheme.axaml" />
+</Application.Styles>
+```
+</CodeGroup>
+
+## Control Themes
+
+Control themes provide complete visual definitions:
+
+```xml Control Theme
+<Styles>
+    <ControlTheme x:Key="CustomButtonTheme" TargetType="Button">
+        <!-- Default setters -->
+        <Setter Property="Background" Value="#007ACC" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="CornerRadius" Value="4" />
+        
+        <!-- Template -->
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}">
+                    <ContentPresenter Content="{TemplateBinding Content}" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        
+        <!-- State styles -->
+        <Style Selector="^:pointerover">
+            <Setter Property="Background" Value="#005A9E" />
+        </Style>
+        
+        <Style Selector="^:pressed">
+            <Setter Property="Background" Value="#004578" />
+        </Style>
+    </ControlTheme>
+</Styles>
+
+<!-- Apply theme -->
+<Button Theme="{StaticResource CustomButtonTheme}" Content="Themed Button" />
+```
+
+## Style Precedence
+
+Styles apply in this order (later wins):
+
+1. **Application styles** (App.axaml)
+2. **Window/UserControl styles**
+3. **Parent styles** (inherited)
+4. **Local styles** (on the control)
+5. **Inline properties** (highest priority)
+
+```xml Style Precedence Example
+<!-- Application style -->
+<Application.Styles>
+    <Style Selector="Button">
+        <Setter Property="Background" Value="Blue" />
+    </Style>
+</Application.Styles>
+
+<!-- Window style (overrides application) -->
+<Window.Styles>
+    <Style Selector="Button.important">
+        <Setter Property="Background" Value="Red" />
+    </Style>
+</Window.Styles>
+
+<!-- Inline property (highest precedence) -->
+<Button Classes="important" Background="Green" />
+<!-- This button will be GREEN -->
+```
+
+## Animations in Styles
+
+```xml Style Animations
+<Style Selector="Button:pointerover">
+    <Style.Animations>
+        <Animation Duration="0:0:0.2" FillMode="Forward">
+            <KeyFrame Cue="0%">
+                <Setter Property="Background" Value="#007ACC" />
+            </KeyFrame>
+            <KeyFrame Cue="100%">
+                <Setter Property="Background" Value="#005A9E" />
+            </KeyFrame>
+        </Animation>
+    </Style.Animations>
+</Style>
+```
+
+## Best Practices
+
+<Steps>
+  <Step title="Use resource dictionaries">
+    Organize colors, brushes, and styles in separate resource dictionary files.
+  </Step>
+  
+  <Step title="Prefer classes over names">
+    Use class selectors (`.primary`) instead of name selectors (`#SubmitButton`) for reusability.
+  </Step>
+  
+  <Step title="Theme-aware resources">
+    Use `ThemeDictionaries` and `DynamicResource` for proper light/dark theme support.
+  </Step>
+  
+  <Step title="Keep selectors simple">
+    Avoid overly complex selectors for better performance and maintainability.
+  </Step>
+  
+  <Step title="Test both themes">
+    Always test your app in both light and dark themes.
+  </Step>
+</Steps>
+
+## Related Topics
+
+- [XAML Basics](/concepts/xaml-basics) - Understanding XAML syntax
+- [Data Binding](/concepts/data-binding) - Using bindings in styles
+- [Layout System](/concepts/layout-system) - Layout properties and panels

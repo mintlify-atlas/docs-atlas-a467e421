@@ -1,0 +1,278 @@
+---
+title: Installation
+description: Install Avalonia UI and set up your development environment
+---
+
+Get started with Avalonia UI by installing the necessary tools and packages for your development environment.
+
+## Prerequisites
+
+Before installing Avalonia, ensure you have:
+
+- **.NET SDK 6.0 or later** - [Download from Microsoft](https://dotnet.microsoft.com/download)
+- **An IDE** - Visual Studio 2022, JetBrains Rider, or Visual Studio Code
+- **Optional**: Platform-specific SDKs for mobile development (Xcode for iOS, Android SDK)
+
+<Note>
+  Avalonia UI requires .NET 6.0 or later for the latest features and best performance.
+</Note>
+
+## IDE Setup
+
+### Visual Studio 2022
+
+The official Avalonia Visual Studio Extension provides templates and designer support.
+
+<Steps>
+  <Step title="Install the Extension">
+    Download and install the [Avalonia for Visual Studio](https://marketplace.visualstudio.com/items?itemName=AvaloniaTeam.AvaloniaVS) extension from the Visual Studio Marketplace.
+    
+    Alternatively, install from within Visual Studio:
+    1. Go to **Extensions > Manage Extensions**
+    2. Search for "Avalonia"
+    3. Click **Download** and restart Visual Studio
+  </Step>
+  
+  <Step title="Verify Installation">
+    After restarting Visual Studio, verify the extension is installed:
+    1. Go to **File > New > Project**
+    2. Search for "Avalonia"
+    3. You should see Avalonia project templates
+  </Step>
+</Steps>
+
+### JetBrains Rider
+
+Rider has built-in support for Avalonia with excellent XAML tooling.
+
+<Steps>
+  <Step title="Enable Avalonia Support">
+    Avalonia support is included in Rider 2020.3 and later. Simply open or create an Avalonia project and Rider will provide IntelliSense, code completion, and refactoring support.
+  </Step>
+  
+  <Step title="Install XAML Previewer (Optional)">
+    For XAML preview support, install the AvaloniaRider plugin:
+    1. Go to **File > Settings > Plugins**
+    2. Click **Manage Plugin Repositories**
+    3. Add: `https://plugins.jetbrains.com/plugins/dev/14839`
+    4. Search for and install **AvaloniaRider**
+  </Step>
+</Steps>
+
+### Visual Studio Code
+
+VS Code works with Avalonia through the .NET CLI and extensions.
+
+<Steps>
+  <Step title="Install C# Extension">
+    Install the [C# Dev Kit](https://marketplace.visualstudio.com/items?itemName=ms-dotnettools.csdevkit) extension for .NET support.
+  </Step>
+  
+  <Step title="Install Avalonia Extension">
+    Install the [Avalonia for VSCode](https://marketplace.visualstudio.com/items?itemName=AvaloniaTeam.vscode-avalonia) extension for XAML support and templates.
+  </Step>
+</Steps>
+
+## Installing Avalonia Packages
+
+### Using .NET CLI Templates
+
+The fastest way to start is with the official Avalonia templates.
+
+<CodeGroup>
+```bash Install Templates
+dotnet new install Avalonia.Templates
+```
+
+```bash Verify Installation
+dotnet new list | grep avalonia
+```
+</CodeGroup>
+
+Available templates:
+
+| Template | Short Name | Description |
+|----------|------------|-------------|
+| Avalonia App | `avalonia.app` | Full desktop application |
+| Avalonia MVVM App | `avalonia.mvvm` | App with MVVM architecture |
+| Avalonia Cross-Platform App | `avalonia.xplat` | Multi-platform app (Desktop, Mobile, Browser) |
+| Avalonia Window | `avalonia.window` | Window component |
+| Avalonia UserControl | `avalonia.usercontrol` | Reusable user control |
+| Avalonia Resource Dictionary | `avalonia.resource` | Resource dictionary |
+
+### Creating a New Project
+
+<CodeGroup>
+```bash Desktop App
+dotnet new avalonia.mvvm -o MyAvaloniaApp
+cd MyAvaloniaApp
+dotnet run
+```
+
+```bash Cross-Platform App
+dotnet new avalonia.xplat -o MyXPlatApp
+cd MyXPlatApp
+dotnet run --project MyXPlatApp.Desktop
+```
+</CodeGroup>
+
+### Adding to Existing Projects
+
+Add Avalonia to an existing .NET project via NuGet.
+
+<CodeGroup>
+```bash .NET CLI
+# Core Avalonia package
+dotnet add package Avalonia
+
+# Desktop support
+dotnet add package Avalonia.Desktop
+
+# Diagnostics and dev tools
+dotnet add package Avalonia.Diagnostics
+
+# Themes
+dotnet add package Avalonia.Themes.Fluent
+```
+
+```powershell NuGet Package Manager
+Install-Package Avalonia
+Install-Package Avalonia.Desktop
+Install-Package Avalonia.Diagnostics
+Install-Package Avalonia.Themes.Fluent
+```
+
+```xml PackageReference
+<ItemGroup>
+  <PackageReference Include="Avalonia" Version="11.0.*" />
+  <PackageReference Include="Avalonia.Desktop" Version="11.0.*" />
+  <PackageReference Include="Avalonia.Diagnostics" Version="11.0.*" />
+  <PackageReference Include="Avalonia.Themes.Fluent" Version="11.0.*" />
+</ItemGroup>
+```
+</CodeGroup>
+
+<Warning>
+  Make sure to use consistent versions across all Avalonia packages to avoid compatibility issues.
+</Warning>
+
+## Platform-Specific Setup
+
+### Linux
+
+On Linux, you may need additional dependencies:
+
+<CodeGroup>
+```bash Ubuntu/Debian
+sudo apt-get install libx11-dev libice-dev libsm-dev libfontconfig1-dev
+```
+
+```bash Fedora
+sudo dnf install libX11-devel libICE-devel libSM-devel fontconfig-devel
+```
+</CodeGroup>
+
+### iOS Development
+
+For iOS development, you'll need:
+
+- **macOS** with Xcode 13 or later
+- **.NET for iOS workload**
+
+```bash
+dotnet workload install ios
+```
+
+### Android Development
+
+For Android development:
+
+```bash
+dotnet workload install android
+```
+
+### WebAssembly
+
+For browser-based applications:
+
+```bash
+dotnet workload install wasm-tools
+```
+
+## Verifying Installation
+
+Create and run a test project to verify everything is working:
+
+<Steps>
+  <Step title="Create Test Project">
+    ```bash
+    dotnet new avalonia.mvvm -o AvaloniaTest
+    cd AvaloniaTest
+    ```
+  </Step>
+  
+  <Step title="Build the Project">
+    ```bash
+    dotnet build
+    ```
+    
+    You should see a successful build with no errors.
+  </Step>
+  
+  <Step title="Run the Application">
+    ```bash
+    dotnet run
+    ```
+    
+    A window should appear with the default Avalonia application.
+  </Step>
+</Steps>
+
+## Development Tools
+
+### Avalonia DevTools
+
+Enable developer tools in your application for runtime debugging:
+
+```csharp Program.cs
+public static AppBuilder BuildAvaloniaApp()
+    => AppBuilder.Configure<App>()
+        .UsePlatformDetect()
+        .UseSkia()
+        .WithInterFont()
+        .LogToTrace()
+        .WithDeveloperTools();  // Add this line
+```
+
+Press **F12** while running to open DevTools.
+
+### Hot Reload
+
+Avalonia supports .NET Hot Reload for rapid development:
+
+```bash
+dotnet watch run
+```
+
+Changes to your code will be applied without restarting the app.
+
+## Nightly Builds
+
+To use the latest features, you can configure the nightly build feed:
+
+```xml NuGet.config
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <packageSources>
+    <add key="AvaloniaUI Nightly" value="https://nuget-feed-all.avaloniaui.net/v3/index.json" />
+  </packageSources>
+</configuration>
+```
+
+<Warning>
+  Nightly builds may contain unstable features. Use them for testing new features, not for production applications.
+</Warning>
+
+## Next Steps
+
+Now that you have Avalonia installed, continue to the [Quick Start](/quickstart) guide to build your first application.

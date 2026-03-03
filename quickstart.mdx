@@ -1,80 +1,377 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quick Start
+description: Build your first Avalonia UI application in minutes
 ---
 
-## Get started in three steps
-
-Get your documentation site running locally and make your first customization.
-
-### Step 1: Set up your local environment
-
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 2: Deploy your changes
-
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
-
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
-
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
-
-## Next steps
-
-Now that you have your docs running, explore these key features:
-
-<CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
-</CardGroup>
+This guide will walk you through creating a simple "Hello World" Avalonia application. You'll learn the basic structure and see your first window in action.
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+  Make sure you've completed the [Installation](/installation) guide before starting this tutorial.
 </Note>
+
+## Creating Your First Project
+
+<Steps>
+  <Step title="Create a New Avalonia Project">
+    Open your terminal and create a new Avalonia MVVM application:
+    
+    ```bash
+    dotnet new avalonia.mvvm -o HelloAvalonia
+    cd HelloAvalonia
+    ```
+    
+    This creates a new project with the recommended MVVM (Model-View-ViewModel) architecture.
+  </Step>
+  
+  <Step title="Explore the Project Structure">
+    Your new project contains several important files:
+    
+    ```
+    HelloAvalonia/
+    ├── App.axaml              # Application definition
+    ├── App.axaml.cs           # Application code-behind
+    ├── Program.cs             # Entry point
+    ├── ViewModels/
+    │   ├── MainWindowViewModel.cs
+    │   └── ViewModelBase.cs
+    └── Views/
+        └── MainWindow.axaml   # Main window definition
+    ```
+  </Step>
+  
+  <Step title="Run the Application">
+    Build and run your application:
+    
+    ```bash
+    dotnet run
+    ```
+    
+    You should see a window appear with the default Avalonia UI!
+  </Step>
+</Steps>
+
+## Understanding the Code
+
+Let's examine the key components of an Avalonia application.
+
+### Program.cs - Entry Point
+
+The entry point configures and starts your application:
+
+```csharp Program.cs
+using System;
+using Avalonia;
+
+class Program
+{
+    [STAThread]
+    public static void Main(string[] args)
+    {
+        BuildAvaloniaApp()
+            .StartWithClassicDesktopLifetime(args);
+    }
+
+    public static AppBuilder BuildAvaloniaApp()
+        => AppBuilder.Configure<App>()
+            .UsePlatformDetect()
+            .UseSkia()
+            .WithInterFont()
+            .LogToTrace();
+}
+```
+
+**Key concepts:**
+- `AppBuilder.Configure<App>()` - Creates the application builder with your App class
+- `UsePlatformDetect()` - Automatically detects and configures the platform (Windows, macOS, Linux)
+- `UseSkia()` - Uses Skia for rendering (cross-platform graphics library)
+- `WithInterFont()` - Includes the Inter font family
+- `StartWithClassicDesktopLifetime()` - Starts the application with desktop window support
+
+### App.axaml.cs - Application Class
+
+The Application class manages your app's lifecycle:
+
+```csharp App.axaml.cs
+using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Markup.Xaml;
+
+public class App : Application
+{
+    public override void Initialize()
+    {
+        AvaloniaXamlLoader.Load(this);
+    }
+
+    public override void OnFrameworkInitializationCompleted()
+    {
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            desktop.MainWindow = new MainWindow
+            {
+                DataContext = new MainWindowViewModel()
+            };
+        }
+
+        base.OnFrameworkInitializationCompleted();
+    }
+}
+```
+
+**Key concepts:**
+- `Initialize()` - Loads XAML resources and styles
+- `OnFrameworkInitializationCompleted()` - Called when the framework is ready
+- `ApplicationLifetime` - Manages the application lifecycle (different for desktop, mobile, browser)
+- `MainWindow` - Sets the initial window to display
+- `DataContext` - Connects the view to its ViewModel
+
+### MainWindow.axaml - Window Definition
+
+XAML defines your UI structure:
+
+```xml MainWindow.axaml
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:HelloAvalonia.ViewModels"
+        x:Class="HelloAvalonia.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Hello Avalonia"
+        Width="450"
+        Height="300">
+    
+    <Design.DataContext>
+        <vm:MainWindowViewModel/>
+    </Design.DataContext>
+
+    <StackPanel HorizontalAlignment="Center" 
+                VerticalAlignment="Center">
+        <TextBlock Text="Welcome to Avalonia!" 
+                   FontSize="24"
+                   HorizontalAlignment="Center"/>
+    </StackPanel>
+</Window>
+```
+
+**Key concepts:**
+- `Window` - The top-level container
+- `xmlns` - XML namespaces for Avalonia controls
+- `x:Class` - Links to the code-behind file
+- `x:DataType` - Enables compiled bindings for better performance
+- `Design.DataContext` - Provides design-time data for the previewer
+
+## Building a Simple Interactive App
+
+Let's add some interactivity to make it more interesting.
+
+<Steps>
+  <Step title="Update the ViewModel">
+    Open `ViewModels/MainWindowViewModel.cs` and add a property and command:
+    
+    ```csharp ViewModels/MainWindowViewModel.cs
+    using System.Windows.Input;
+    using CommunityToolkit.Mvvm.ComponentModel;
+    using CommunityToolkit.Mvvm.Input;
+
+    namespace HelloAvalonia.ViewModels;
+
+    public partial class MainWindowViewModel : ViewModelBase
+    {
+        [ObservableProperty]
+        private string _greeting = "Welcome to Avalonia!";
+
+        [ObservableProperty]
+        private int _clickCount = 0;
+
+        [RelayCommand]
+        private void SayHello()
+        {
+            ClickCount++;
+            Greeting = $"Hello! Button clicked {ClickCount} time(s)";
+        }
+    }
+    ```
+  </Step>
+  
+  <Step title="Update the View">
+    Open `Views/MainWindow.axaml` and update the content:
+    
+    ```xml Views/MainWindow.axaml
+    <Window xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:vm="using:HelloAvalonia.ViewModels"
+            x:Class="HelloAvalonia.Views.MainWindow"
+            x:DataType="vm:MainWindowViewModel"
+            Title="Hello Avalonia"
+            Width="450"
+            Height="300">
+        
+        <Design.DataContext>
+            <vm:MainWindowViewModel/>
+        </Design.DataContext>
+
+        <StackPanel Spacing="10"
+                    HorizontalAlignment="Center" 
+                    VerticalAlignment="Center">
+            
+            <TextBlock Text="{Binding Greeting}" 
+                       FontSize="20"
+                       HorizontalAlignment="Center"
+                       TextWrapping="Wrap"
+                       Margin="20"/>
+            
+            <Button Content="Say Hello"
+                    Command="{Binding SayHelloCommand}"
+                    HorizontalAlignment="Center"
+                    Padding="20,10"/>
+            
+            <TextBlock Text="{Binding ClickCount, StringFormat='Clicks: {0}'}" 
+                       HorizontalAlignment="Center"
+                       FontSize="14"
+                       Opacity="0.7"/>
+        </StackPanel>
+    </Window>
+    ```
+  </Step>
+  
+  <Step title="Run Your Interactive App">
+    Run the application again:
+    
+    ```bash
+    dotnet run
+    ```
+    
+    Click the "Say Hello" button and watch the greeting update!
+  </Step>
+</Steps>
+
+## Key Concepts Explained
+
+### Data Binding
+
+Data binding connects UI elements to ViewModel properties:
+
+```xml
+<TextBlock Text="{Binding Greeting}" />
+```
+
+When `Greeting` changes in the ViewModel, the TextBlock automatically updates.
+
+### Commands
+
+Commands handle user interactions:
+
+```xml
+<Button Content="Say Hello" Command="{Binding SayHelloCommand}" />
+```
+
+The button executes `SayHelloCommand` when clicked.
+
+### Observable Properties
+
+Using `[ObservableProperty]` from CommunityToolkit.Mvvm automatically generates change notification code:
+
+```csharp
+[ObservableProperty]
+private string _greeting = "Welcome to Avalonia!";
+```
+
+This creates a public `Greeting` property that notifies the UI when changed.
+
+## Layout Controls
+
+Avalonia provides various layout controls:
+
+<CodeGroup>
+```xml StackPanel
+<!-- Stacks children vertically or horizontally -->
+<StackPanel Orientation="Vertical" Spacing="10">
+    <TextBlock Text="First" />
+    <TextBlock Text="Second" />
+    <TextBlock Text="Third" />
+</StackPanel>
+```
+
+```xml Grid
+<!-- Arranges children in rows and columns -->
+<Grid RowDefinitions="Auto,*" ColumnDefinitions="*,*">
+    <TextBlock Grid.Row="0" Grid.Column="0" Text="Top Left" />
+    <TextBlock Grid.Row="0" Grid.Column="1" Text="Top Right" />
+    <Button Grid.Row="1" Grid.ColumnSpan="2" Content="Bottom" />
+</Grid>
+```
+
+```xml DockPanel
+<!-- Docks children to edges -->
+<DockPanel>
+    <Menu DockPanel.Dock="Top">
+        <MenuItem Header="File" />
+    </Menu>
+    <StatusBar DockPanel.Dock="Bottom">
+        <TextBlock Text="Ready" />
+    </StatusBar>
+    <TextBlock Text="Main Content" />
+</DockPanel>
+```
+</CodeGroup>
+
+## Styling Your App
+
+Add styles to customize appearance:
+
+```xml App.axaml
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="HelloAvalonia.App">
+    <Application.Styles>
+        <FluentTheme />
+        
+        <Style Selector="Button">
+            <Setter Property="Background" Value="#007ACC" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="CornerRadius" Value="4" />
+        </Style>
+        
+        <Style Selector="Button:pointerover">
+            <Setter Property="Background" Value="#005A9E" />
+        </Style>
+    </Application.Styles>
+</Application>
+```
+
+## Developer Tools
+
+Enable DevTools for debugging:
+
+```csharp Program.cs
+public static AppBuilder BuildAvaloniaApp()
+    => AppBuilder.Configure<App>()
+        .UsePlatformDetect()
+        .UseSkia()
+        .WithInterFont()
+        .LogToTrace()
+        .WithDeveloperTools();  // Enable DevTools
+```
+
+Press **F12** while running to inspect the visual tree, properties, and more.
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Build a Complete App" icon="code" href="/first-app">
+    Create a full-featured application with multiple views and real functionality
+  </Card>
+  
+  <Card title="Learn XAML" icon="file-code">
+    Dive deeper into XAML markup and layout systems
+  </Card>
+  
+  <Card title="Explore Controls" icon="grid-2">
+    Discover the full range of built-in Avalonia controls
+  </Card>
+  
+  <Card title="Understanding MVVM" icon="diagram-project">
+    Master the MVVM pattern for clean, maintainable code
+  </Card>
+</CardGroup>
+
+Continue to [Building Your First App](/first-app) for a more comprehensive tutorial!

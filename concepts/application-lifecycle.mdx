@@ -1,0 +1,436 @@
+---
+title: Application Lifecycle
+description: Managing application startup, shutdown, and lifetime events in Avalonia UI
+---
+
+Avalonia provides a flexible application lifetime management system that adapts to different application types, from desktop applications with windows to mobile single-view apps.
+
+## Lifetime Interfaces
+
+Avalonia supports multiple application lifetime models through different interfaces:
+
+<CardGroup cols={2}>
+  <Card title="IClassicDesktopStyleApplicationLifetime" icon="desktop">
+    Traditional desktop applications with multiple windows, main window, and explicit shutdown.
+  </Card>
+  
+  <Card title="ISingleViewApplicationLifetime" icon="mobile">
+    Mobile and embedded applications with a single view.
+  </Card>
+  
+  <Card title="ISingleTopLevelApplicationLifetime" icon="window">
+    Applications with a single top-level window (desktop or mobile).
+  </Card>
+  
+  <Card title="IControlledApplicationLifetime" icon="gear">
+    Base interface providing programmatic shutdown control.
+  </Card>
+</CardGroup>
+
+## Classic Desktop Lifetime
+
+The most common lifetime for desktop applications is `IClassicDesktopStyleApplicationLifetime`.
+
+### Configuration
+
+```csharp Program.cs
+using Avalonia;
+using System;
+
+class Program
+{
+    [STAThread]
+    public static void Main(string[] args) => BuildAvaloniaApp()
+        .StartWithClassicDesktopLifetime(args);
+
+    public static AppBuilder BuildAvaloniaApp()
+        => AppBuilder.Configure<App>()
+            .UsePlatformDetect()
+            .LogToTrace();
+}
+```
+
+### Initialization Sequence
+
+When you call `StartWithClassicDesktopLifetime()`, the following sequence occurs:
+
+```
+1. AppBuilder.Setup() → Initialize platform services
+2. Application.RegisterServices() → Register core services
+3. Application.Initialize() → Load XAML resources
+4. Startup event fired → Application started
+5. MainWindow.Show() → Display main window
+6. Dispatcher.UIThread.MainLoop() → Enter message loop
+7. Application exits → Shutdown process begins
+```
+
+### Setting the Main Window
+
+<Tabs>
+  <Tab title="In Application">
+    ```csharp App.axaml.cs
+    using Avalonia;
+    using Avalonia.Controls.ApplicationLifetimes;
+
+    public class App : Application
+    {
+        public override void OnFrameworkInitializationCompleted()
+        {
+            if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+            {
+                desktop.MainWindow = new MainWindow
+                {
+                    DataContext = new MainWindowViewModel()
+                };
+            }
+
+            base.OnFrameworkInitializationCompleted();
+        }
+    }
+    ```
+  </Tab>
+  
+  <Tab title="In Startup Event">
+    ```csharp Program.cs
+    public static void Main(string[] args)
+    {
+        BuildAvaloniaApp().StartWithClassicDesktopLifetime(
+            args,
+            lifetime =>
+            {
+                lifetime.MainWindow = new MainWindow();
+                lifetime.ShutdownMode = ShutdownMode.OnMainWindowClose;
+            }
+        );
+    }
+    ```
+  </Tab>
+</Tabs>
+
+## Shutdown Modes
+
+Desktop applications support three shutdown modes:
+
+```csharp ShutdownMode Enum
+public enum ShutdownMode
+{
+    OnLastWindowClose,    // Exit when all windows are closed
+    OnMainWindowClose,    // Exit when main window closes
+    OnExplicitShutdown    // Exit only on Shutdown() call
+}
+```
+
+### Configuration Example
+
+```csharp Setting ShutdownMode
+if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+{
+    desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
+    desktop.MainWindow = new MainWindow();
+}
+```
+
+<Info>
+The default `ShutdownMode` is `OnLastWindowClose`, which exits the application when all windows are closed.
+</Info>
+
+## Lifetime Events
+
+### Startup Event
+
+Fired when the application starts, before the main window is shown:
+
+```csharp Handling Startup
+if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+{
+    desktop.Startup += (sender, e) =>
+    {
+        // Access command line arguments
+        var args = e.Args;
+        
+        // Perform initialization
+        InitializeServices();
+        LoadConfiguration();
+    };
+}
+```
+
+### ShutdownRequested Event
+
+Fired when shutdown is requested, can be cancelled:
+
+```csharp Handling Shutdown Request
+desktop.ShutdownRequested += (sender, e) =>
+{
+    // Check if there's unsaved work
+    if (HasUnsavedChanges())
+    {
+        var result = ShowConfirmationDialog(
+            "You have unsaved changes. Exit anyway?");
+            
+        if (result == DialogResult.Cancel)
+        {
+            e.Cancel = true;  // Prevent shutdown
+        }
+    }
+};
+```
+
+<Warning>
+The `ShutdownRequested` event is **not** fired when using `Shutdown()` with force. Only `TryShutdown()` allows cancellation.
+</Warning>
+
+### Exit Event
+
+Fired when the application is about to exit (cannot be cancelled):
+
+```csharp Handling Exit
+desktop.Exit += (sender, e) =>
+{
+    // Clean up resources
+    CloseConnections();
+    SaveSettings();
+    
+    // Access (and modify) exit code
+    Console.WriteLine($"Exiting with code: {e.ApplicationExitCode}");
+    
+    // Can change exit code if needed
+    if (errorOccurred)
+        e.ApplicationExitCode = 1;
+};
+```
+
+## Programmatic Shutdown
+
+### TryShutdown Method
+
+Attempts to shut down the application, can be cancelled by event handlers:
+
+```csharp TryShutdown Example
+if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+{
+    // Request shutdown (can be cancelled)
+    bool shutdownSucceeded = desktop.TryShutdown(exitCode: 0);
+    
+    if (shutdownSucceeded)
+    {
+        Console.WriteLine("Application is shutting down");
+    }
+    else
+    {
+        Console.WriteLine("Shutdown was cancelled");
+    }
+}
+```
+
+### Shutdown Method
+
+Forces application shutdown, cannot be cancelled:
+
+```csharp Force Shutdown
+if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+{
+    // Force shutdown (cannot be cancelled)
+    desktop.Shutdown(exitCode: 0);
+}
+```
+
+## Window Management
+
+The desktop lifetime tracks all open windows:
+
+```csharp Working with Windows
+if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+{
+    // Access all open windows
+    IReadOnlyList<Window> windows = desktop.Windows;
+    
+    // Enumerate windows
+    foreach (var window in windows)
+    {
+        Console.WriteLine($"Window: {window.Title}");
+    }
+    
+    // Find specific window
+    var settingsWindow = windows
+        .OfType<SettingsWindow>()
+        .FirstOrDefault();
+}
+```
+
+<Tip>
+Windows are automatically added to the `Windows` collection when shown and removed when closed.
+</Tip>
+
+## Complete Lifecycle Example
+
+<CodeGroup>
+```csharp App.axaml.cs
+using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Markup.Xaml;
+
+public class App : Application
+{
+    public override void Initialize()
+    {
+        AvaloniaXamlLoader.Load(this);
+    }
+
+    public override void OnFrameworkInitializationCompleted()
+    {
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            // Configure shutdown mode
+            desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
+            
+            // Handle startup
+            desktop.Startup += OnStartup;
+            
+            // Handle shutdown request
+            desktop.ShutdownRequested += OnShutdownRequested;
+            
+            // Handle exit
+            desktop.Exit += OnExit;
+            
+            // Set main window
+            desktop.MainWindow = new MainWindow
+            {
+                DataContext = new MainWindowViewModel()
+            };
+        }
+
+        base.OnFrameworkInitializationCompleted();
+    }
+    
+    private void OnStartup(object? sender, ControlledApplicationLifetimeStartupEventArgs e)
+    {
+        // Initialize services, parse arguments
+        var args = e.Args;
+        // ...
+    }
+    
+    private void OnShutdownRequested(object? sender, ShutdownRequestedEventArgs e)
+    {
+        // Check for unsaved work, can cancel
+        if (HasUnsavedWork())
+        {
+            e.Cancel = !ConfirmExit();
+        }
+    }
+    
+    private void OnExit(object? sender, ControlledApplicationLifetimeExitEventArgs e)
+    {
+        // Final cleanup
+        SaveApplicationState();
+    }
+}
+```
+
+```csharp MainWindowViewModel.cs
+using System.Reactive;
+using ReactiveUI;
+
+public class MainWindowViewModel : ViewModelBase
+{
+    public MainWindowViewModel()
+    {
+        ExitCommand = ReactiveCommand.Create(Exit);
+    }
+    
+    public ReactiveCommand<Unit, Unit> ExitCommand { get; }
+    
+    private void Exit()
+    {
+        if (Application.Current?.ApplicationLifetime 
+            is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            desktop.Shutdown();
+        }
+    }
+}
+```
+</CodeGroup>
+
+## Platform-Specific Shutdown
+
+### OS Shutdown Events
+
+Avalonia handles OS-level shutdown requests (e.g., Windows logoff, macOS shutdown):
+
+```csharp Handling OS Shutdown
+desktop.ShutdownRequested += (sender, e) =>
+{
+    if (e.IsOSShutdown)
+    {
+        // OS is shutting down
+        // Save critical data immediately
+        QuickSave();
+        
+        // Can still cancel if needed
+        // e.Cancel = true;
+    }
+};
+```
+
+## Advanced Scenarios
+
+### Setup Without Starting
+
+For testing or custom scenarios, you can set up without starting:
+
+```csharp Setup Only
+var lifetime = new ClassicDesktopStyleApplicationLifetime
+{
+    ShutdownMode = ShutdownMode.OnExplicitShutdown
+};
+
+AppBuilder.Configure<App>()
+    .UsePlatformDetect()
+    .SetupWithLifetime(lifetime);
+
+// Application is configured but not running
+// Manually start later:
+// lifetime.Start(args);
+```
+
+### Custom Lifetime Implementation
+
+You can create custom lifetime implementations:
+
+```csharp Custom Lifetime
+public class CustomApplicationLifetime : IApplicationLifetime
+{
+    // Implement custom lifetime behavior
+}
+
+// Use in AppBuilder
+var customLifetime = new CustomApplicationLifetime();
+builder.SetupWithLifetime(customLifetime);
+```
+
+## Best Practices
+
+<Steps>
+  <Step title="Choose the right shutdown mode">
+    Use `OnMainWindowClose` for single-window apps, `OnLastWindowClose` for multi-window apps.
+  </Step>
+  
+  <Step title="Handle shutdown gracefully">
+    Use `ShutdownRequested` to save data and confirm exit. Use `Exit` for final cleanup.
+  </Step>
+  
+  <Step title="Use TryShutdown for user actions">
+    When the user requests exit, use `TryShutdown()` to allow cancellation. Reserve `Shutdown()` for fatal errors.
+  </Step>
+  
+  <Step title="Track application state">
+    Use `Startup` and `Exit` events to load and save application state.
+  </Step>
+</Steps>
+
+## Related Topics
+
+- [Framework Architecture](/concepts/architecture) - Understanding Avalonia's structure
+- [XAML Basics](/concepts/xaml-basics) - Defining UI in XAML
+- [MVVM Pattern](/concepts/mvvm-pattern) - Implementing MVVM in Avalonia

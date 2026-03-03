@@ -1,0 +1,392 @@
+---
+title: Window
+description: A top-level window with title bar, decorations, and support for modals, dialogs, and window state management.
+---
+
+A top-level window that serves as the main container for your application UI.
+
+## Namespace
+
+```csharp
+Avalonia.Controls
+```
+
+## Inheritance
+
+`Control` → `TemplatedControl` → `TopLevel` → `WindowBase` → `Window`
+
+## Properties
+
+<ParamField path="Title" type="string?">
+  Gets or sets the title of the window. Default is "Window".
+</ParamField>
+
+<ParamField path="Icon" type="WindowIcon?">
+  Gets or sets the icon of the window.
+</ParamField>
+
+<ParamField path="WindowState" type="WindowState">
+  Gets or sets the minimized/maximized state of the window. Values: `Normal`, `Minimized`, `Maximized`, `FullScreen`.
+</ParamField>
+
+<ParamField path="SizeToContent" type="SizeToContent">
+  Gets or sets how the window will size itself to fit its content. Values: `Manual` (default), `Width`, `Height`, `WidthAndHeight`.
+</ParamField>
+
+<ParamField path="WindowStartupLocation" type="WindowStartupLocation">
+  Gets or sets the startup location of the window. Values: `Manual`, `CenterScreen`, `CenterOwner`.
+</ParamField>
+
+<ParamField path="CanResize" type="bool">
+  Gets or sets whether resizing of the window is enabled. Default is `true`.
+</ParamField>
+
+<ParamField path="CanMinimize" type="bool">
+  Gets or sets whether minimizing the window is enabled. Default is `true`.
+</ParamField>
+
+<ParamField path="CanMaximize" type="bool">
+  Gets or sets whether maximizing the window is enabled. Default is `true`. When CanResize is false, this is always false.
+</ParamField>
+
+<ParamField path="WindowDecorations" type="WindowDecorations">
+  Gets or sets the window decorations (title bar, border, etc). Values: `None`, `BorderOnly`, `Full` (default).
+</ParamField>
+
+<ParamField path="ShowActivated" type="bool">
+  Gets or sets whether a window is activated when first shown. Default is `true`.
+</ParamField>
+
+<ParamField path="ShowInTaskbar" type="bool">
+  Gets or sets whether the window appears in the taskbar. Default is `true`.
+</ParamField>
+
+<ParamField path="ExtendClientAreaToDecorationsHint" type="bool">
+  Gets or sets if the ClientArea is extended into the window decorations (chrome or border). Default is `false`.
+</ParamField>
+
+<ParamField path="ExtendClientAreaTitleBarHeightHint" type="double">
+  Gets or sets the TitlebarHeightHint for when the client area is extended. -1 causes auto-sizing. Default is -1.
+</ParamField>
+
+<ParamField path="IsExtendedIntoWindowDecorations" type="bool">
+  Gets if the ClientArea is extended into the window decorations. Read-only.
+</ParamField>
+
+<ParamField path="WindowDecorationMargin" type="Thickness">
+  Gets the thickness around the window that is used by borders and the titlebar. Read-only.
+</ParamField>
+
+<ParamField path="ClosingBehavior" type="WindowClosingBehavior">
+  Gets or sets how the Closing event behaves in the presence of child windows. Values: `OwnerAndChildWindows`, `OwnerWindowOnly`.
+</ParamField>
+
+<ParamField path="Position" type="PixelPoint">
+  Gets or sets the window position in screen coordinates.
+</ParamField>
+
+<ParamField path="IsDialog" type="bool">
+  Gets whether this window was opened as a dialog. Read-only.
+</ParamField>
+
+<ParamField path="OwnedWindows" type="IReadOnlyList<Window>">
+  Gets a collection of child windows owned by this window. Read-only.
+</ParamField>
+
+## Events
+
+<ResponseField name="Closing" type="EventHandler<WindowClosingEventArgs>">
+  Fired before a window is closed. Can be cancelled by setting `e.Cancel = true`.
+</ResponseField>
+
+## Routed Events
+
+<ResponseField name="WindowOpened" type="RoutedEvent<RoutedEventArgs>">
+  Routed event for global tracking of opening windows.
+</ResponseField>
+
+<ResponseField name="WindowClosed" type="RoutedEvent<RoutedEventArgs>">
+  Routed event for global tracking of window destruction.
+</ResponseField>
+
+## Methods
+
+<ResponseField name="Show()" type="void">
+  Shows the window.
+</ResponseField>
+
+<ResponseField name="Show(Window owner)" type="void">
+  Shows the window as a child of the specified owner window.
+</ResponseField>
+
+<ResponseField name="ShowDialog(Window owner)" type="Task">
+  Shows the window as a modal dialog.
+</ResponseField>
+
+<ResponseField name="ShowDialog<TResult>(Window owner)" type="Task<TResult>">
+  Shows the window as a modal dialog and returns a result.
+</ResponseField>
+
+<ResponseField name="Close()" type="void">
+  Closes the window.
+</ResponseField>
+
+<ResponseField name="Close(object? dialogResult)" type="void">
+  Closes a dialog window with the specified result.
+</ResponseField>
+
+<ResponseField name="Hide()" type="void">
+  Hides the window but does not close it.
+</ResponseField>
+
+<ResponseField name="BeginMoveDrag(PointerPressedEventArgs)" type="void">
+  Starts moving a window with left button being held. Should be called from left mouse button press event handler.
+</ResponseField>
+
+<ResponseField name="BeginResizeDrag(WindowEdge, PointerPressedEventArgs)" type="void">
+  Starts resizing a window. Should be called from left mouse button press event handler.
+</ResponseField>
+
+## Protected Methods
+
+<ResponseField name="OnClosing(WindowClosingEventArgs)" type="void">
+  Raises the Closing event. Override to add custom logic before the window closes.
+</ResponseField>
+
+## Usage
+
+### XAML Example - Basic Window
+
+```xml
+<Window xmlns="https://github.com/avaloniaui"
+        Title="My Application"
+        Width="800"
+        Height="600"
+        Icon="/Assets/icon.ico">
+  <Grid>
+    <!-- Your content here -->
+  </Grid>
+</Window>
+```
+
+### XAML Example - Custom Window
+
+```xml
+<Window xmlns="https://github.com/avaloniaui"
+        Title="Settings"
+        Width="600"
+        Height="400"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False"
+        ShowInTaskbar="False">
+  <StackPanel Margin="20">
+    <TextBlock Text="Settings" FontSize="24" />
+    <!-- Settings content -->
+  </StackPanel>
+</Window>
+```
+
+### C# Example - Creating and Showing Window
+
+```csharp
+var window = new Window
+{
+    Title = "New Window",
+    Width = 800,
+    Height = 600,
+    Content = new TextBlock { Text = "Hello, World!" }
+};
+
+window.Show();
+```
+
+### C# Example - Modal Dialog
+
+```csharp
+public async Task ShowSettingsDialog()
+{
+    var dialog = new SettingsWindow
+    {
+        Title = "Settings",
+        Width = 500,
+        Height = 400
+    };
+    
+    await dialog.ShowDialog(this);
+}
+```
+
+### C# Example - Dialog with Result
+
+```csharp
+public async Task<bool> ShowConfirmDialog()
+{
+    var dialog = new Window
+    {
+        Title = "Confirm",
+        Width = 300,
+        Height = 150,
+        Content = new StackPanel
+        {
+            Children =
+            {
+                new TextBlock { Text = "Are you sure?", Margin = new Thickness(10) },
+                new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    HorizontalAlignment = HorizontalAlignment.Right,
+                    Children =
+                    {
+                        new Button 
+                        { 
+                            Content = "Yes",
+                            Command = ReactiveCommand.Create(() => dialog.Close(true))
+                        },
+                        new Button 
+                        { 
+                            Content = "No",
+                            Command = ReactiveCommand.Create(() => dialog.Close(false))
+                        }
+                    }
+                }
+            }
+        }
+    };
+    
+    return await dialog.ShowDialog<bool>(this);
+}
+```
+
+### Handling Window Closing
+
+```csharp
+public class MainWindow : Window
+{
+    public MainWindow()
+    {
+        InitializeComponent();
+        
+        Closing += OnClosing;
+    }
+    
+    private async void OnClosing(object? sender, WindowClosingEventArgs e)
+    {
+        // Cancel the close
+        e.Cancel = true;
+        
+        // Show confirmation dialog
+        var result = await ShowConfirmDialog();
+        
+        if (result)
+        {
+            // Allow close
+            Closing -= OnClosing;
+            Close();
+        }
+    }
+}
+```
+
+### Size to Content
+
+```csharp
+var window = new Window
+{
+    Title = "Auto-sized Window",
+    SizeToContent = SizeToContent.WidthAndHeight,
+    Content = new StackPanel
+    {
+        Margin = new Thickness(20),
+        Children =
+        {
+            new TextBlock { Text = "This window sizes to its content" },
+            new Button { Content = "Click Me" }
+        }
+    }
+};
+```
+
+### Custom Title Bar
+
+```xml
+<Window ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="40">
+  <Panel>
+    <!-- Custom title bar -->
+    <StackPanel Height="40" 
+                VerticalAlignment="Top"
+                Background="#2196F3">
+      <TextBlock Text="My App" 
+                 Foreground="White"
+                 Margin="10" />
+    </StackPanel>
+    
+    <!-- Content -->
+    <Grid Margin="0,40,0,0">
+      <!-- Your content -->
+    </Grid>
+  </Panel>
+</Window>
+```
+
+## Enums
+
+### WindowState
+
+<ResponseField name="Normal">
+  The window is in its normal state.
+</ResponseField>
+
+<ResponseField name="Minimized">
+  The window is minimized.
+</ResponseField>
+
+<ResponseField name="Maximized">
+  The window is maximized.
+</ResponseField>
+
+<ResponseField name="FullScreen">
+  The window is in full screen mode.
+</ResponseField>
+
+### SizeToContent
+
+<ResponseField name="Manual">
+  The window will not automatically size itself to fit its content.
+</ResponseField>
+
+<ResponseField name="Width">
+  The window will size itself horizontally to fit its content.
+</ResponseField>
+
+<ResponseField name="Height">
+  The window will size itself vertically to fit its content.
+</ResponseField>
+
+<ResponseField name="WidthAndHeight">
+  The window will size itself horizontally and vertically to fit its content.
+</ResponseField>
+
+### WindowStartupLocation
+
+<ResponseField name="Manual">
+  The window position is determined by the Position property.
+</ResponseField>
+
+<ResponseField name="CenterScreen">
+  The window is centered on the screen.
+</ResponseField>
+
+<ResponseField name="CenterOwner">
+  The window is centered relative to its owner window.
+</ResponseField>
+
+## Source File
+
+`Window.cs:1-1400+`
+
+## See Also
+
+- [WindowBase](https://docs.avaloniaui.net/docs/reference/controls/windowbase) - Base window class
+- [TopLevel](https://docs.avaloniaui.net/docs/reference/controls/toplevel) - Top-level control
+- [Dialog](https://docs.avaloniaui.net/docs/guides/basics/dialogs) - Dialog patterns

@@ -1,0 +1,168 @@
+---
+title: Binding
+description: API reference for the Avalonia Binding class for data binding in XAML and code
+---
+
+# Binding
+
+The `Binding` class provides data binding functionality in Avalonia UI, allowing you to connect UI elements to data sources with automatic change notification.
+
+<Note>
+In Avalonia 11.x and later, `Binding` is a compatibility wrapper around `ReflectionBinding`. For new code, consider using compiled bindings for better performance.
+</Note>
+
+## Namespace
+
+```csharp
+Avalonia.Data
+```
+
+## Inheritance
+
+```
+Object → ReflectionBinding → Binding
+```
+
+## Constructors
+
+<ParamField path="Binding()" type="constructor">
+  Creates a new instance of the Binding class with no path.
+</ParamField>
+
+<ParamField path="Binding(string path)" type="constructor">
+  Creates a new instance of the Binding class with the specified property path.
+  
+  **Parameters:**
+  - `path` (string): The property path to bind to
+</ParamField>
+
+## Properties
+
+<ResponseField name="Path" type="string">
+  Gets or sets the path to the property on the source object.
+  
+  **Example:** `"Name"`, `"User.Address.City"`, `"Items[0].Title"`
+</ResponseField>
+
+<ResponseField name="Mode" type="BindingMode">
+  Gets or sets the binding mode. Default is `BindingMode.Default`.
+  
+  **Values:**
+  - `OneWay` - Updates target when source changes
+  - `TwoWay` - Updates both target and source when either changes
+  - `OneTime` - Sets target once from source
+  - `OneWayToSource` - Updates source when target changes
+  - `Default` - Uses the property's default binding mode
+</ResponseField>
+
+<ResponseField name="Source" type="object">
+  Gets or sets the source object for the binding. If not set, uses the DataContext.
+</ResponseField>
+
+<ResponseField name="RelativeSource" type="RelativeSource">
+  Gets or sets the binding source relative to the target element.
+  
+  **Examples:**
+  - `RelativeSource.Self` - Binds to the element itself
+  - `RelativeSource.TemplatedParent` - Binds to the templated parent
+</ResponseField>
+
+<ResponseField name="ElementName" type="string">
+  Gets or sets the name of the element to use as the binding source.
+</ResponseField>
+
+<ResponseField name="Converter" type="IValueConverter">
+  Gets or sets the value converter to use for converting between source and target types.
+</ResponseField>
+
+<ResponseField name="ConverterParameter" type="object">
+  Gets or sets the parameter to pass to the converter.
+</ResponseField>
+
+<ResponseField name="StringFormat" type="string">
+  Gets or sets the format string to use when converting the value to a string.
+  
+  **Example:** `"{0:C}"` for currency formatting
+</ResponseField>
+
+<ResponseField name="FallbackValue" type="object">
+  Gets or sets the value to use when the binding cannot produce a value.
+</ResponseField>
+
+<ResponseField name="TargetNullValue" type="object">
+  Gets or sets the value to use when the source value is null.
+</ResponseField>
+
+## Usage Examples
+
+### Basic XAML Binding
+
+```xml
+<TextBlock Text="{Binding Name}" />
+```
+
+### Two-Way Binding
+
+```xml
+<TextBox Text="{Binding UserName, Mode=TwoWay}" />
+```
+
+### Binding with Converter
+
+```xml
+<TextBlock Text="{Binding Age, Converter={StaticResource AgeToStringConverter}}" />
+```
+
+### ElementName Binding
+
+```xml
+<Slider Name="slider" Minimum="0" Maximum="100" />
+<TextBlock Text="{Binding #slider.Value}" />
+```
+
+### Code-Behind Binding
+
+```csharp
+using Avalonia.Data;
+
+// Create a binding
+var binding = new Binding("Name")
+{
+    Mode = BindingMode.TwoWay,
+    Converter = new MyConverter(),
+    FallbackValue = "Unknown"
+};
+
+// Apply the binding
+textBlock.Bind(TextBlock.TextProperty, binding);
+```
+
+### Binding to Self
+
+```csharp
+var binding = new Binding("Value")
+{
+    RelativeSource = RelativeSource.Self
+};
+```
+
+## Compiled Bindings
+
+For better performance and compile-time checking, use compiled bindings:
+
+```xml
+<Window xmlns:vm="using:MyApp.ViewModels"
+        x:DataType="vm:MainViewModel">
+    <TextBlock Text="{Binding Name}" />
+</Window>
+```
+
+<Info>
+Compiled bindings are generated at compile time and don't use reflection, resulting in better performance and type safety.
+</Info>
+
+## See Also
+
+- [Data Binding Guide](/concepts/data-binding)
+- [MVVM Pattern](/concepts/mvvm-pattern)
+- [Observable Collections](/api/observable-collections)

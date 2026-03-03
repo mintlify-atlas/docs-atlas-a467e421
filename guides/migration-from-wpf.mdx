@@ -1,0 +1,347 @@
+---
+title: 'Migrating from WPF to Avalonia'
+description: 'Learn how to migrate your WPF applications to Avalonia UI with this comprehensive guide covering similarities, differences, and best practices'
+---
+
+## Overview
+
+Avalonia UI is considered by many to be the spiritual successor to WPF. While [similar to WPF](https://docs.avaloniaui.net/docs/next/get-started/wpf/), it isn't a 1:1 copy, and you'll find plenty of improvements. This guide will help you understand the key differences and similarities to successfully migrate your WPF applications to Avalonia.
+
+<Info>
+For those seeking a cross-platform WPF with minimal code changes, [Avalonia XPF](https://avaloniaui.net/xpf) is a commercial product that enables WPF applications to run on macOS and Linux.
+</Info>
+
+## Key Similarities
+
+Avalonia shares many core concepts with WPF:
+
+- **XAML-based UI**: Both use declarative XAML markup for defining user interfaces
+- **Data binding**: Full support for `INotifyPropertyChanged`, data binding, and MVVM patterns
+- **Dependency properties**: Similar property system with attached properties
+- **Styling system**: Resources, styles, and templates work similarly
+- **Controls library**: Many familiar controls with similar APIs
+- **Routed events**: Event bubbling and tunneling mechanisms
+
+## Major Differences
+
+### File Extensions
+
+Avalonia uses `.axaml` files instead of `.xaml` to differentiate from WPF:
+
+```xml
+<!-- WPF: MainWindow.xaml -->
+<!-- Avalonia: MainWindow.axaml -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="MyApp.MainWindow">
+    <!-- Content -->
+</Window>
+```
+
+### Namespace Declarations
+
+**WPF:**
+```xml
+xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+```
+
+**Avalonia:**
+```xml
+xmlns="https://github.com/avaloniaui"
+```
+
+### Application Entry Point
+
+The application startup differs between WPF and Avalonia.
+
+**WPF Program.cs:**
+```csharp
+public static void Main(string[] args)
+{
+    var app = new App();
+    app.InitializeComponent();
+    app.Run();
+}
+```
+
+**Avalonia Program.cs:**
+```csharp
+[STAThread]
+public static void Main(string[] args)
+{
+    BuildAvaloniaApp()
+        .StartWithClassicDesktopLifetime(args);
+}
+
+public static AppBuilder BuildAvaloniaApp()
+    => AppBuilder.Configure<App>()
+        .UsePlatformDetect()
+        .WithInterFont()
+        .LogToTrace();
+```
+
+<Note>
+The `BuildAvaloniaApp()` method is also used by the IDE previewer infrastructure.
+</Note>
+
+### Property Changes
+
+Some properties have different names or behaviors:
+
+| WPF | Avalonia | Notes |
+|-----|----------|-------|
+| `Window.AllowsTransparency` | `Window.TransparencyLevelHint` | Enhanced transparency control |
+| `FrameworkElement.DataContext` | `StyledElement.DataContext` | Same concept, different base class |
+| `Panel.Children` | `Panel.Children` | Same API |
+| `TextBlock.Inlines` | `TextBlock.Inlines` | Same API |
+
+## Migration Steps
+
+<Steps>
+<Step title="Set up your Avalonia project">
+
+Create a new Avalonia application using the templates:
+
+```bash
+dotnet new install Avalonia.Templates
+dotnet new avalonia.app -o MyAvaloniaApp
+```
+
+Or use the [Visual Studio Extension](https://marketplace.visualstudio.com/items?itemName=AvaloniaTeam.AvaloniaVS) or [JetBrains Rider](https://www.jetbrains.com/rider/) which has built-in Avalonia support.
+
+</Step>
+
+<Step title="Update XAML files">
+
+1. Rename `.xaml` files to `.axaml` (optional but recommended)
+2. Update the XML namespace:
+   ```xml
+   xmlns="https://github.com/avaloniaui"
+   ```
+3. Update the schema location for IntelliSense:
+   ```xml
+   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+   ```
+
+</Step>
+
+<Step title="Update code-behind">
+
+Replace WPF base classes with Avalonia equivalents:
+
+```csharp
+// WPF
+using System.Windows;
+using System.Windows.Controls;
+
+public partial class MainWindow : Window
+{
+    public MainWindow()
+    {
+        InitializeComponent();
+    }
+}
+```
+
+```csharp
+// Avalonia
+using Avalonia.Controls;
+
+public partial class MainWindow : Window
+{
+    public MainWindow()
+    {
+        InitializeComponent();
+    }
+}
+```
+
+</Step>
+
+<Step title="Update dependencies and NuGet packages">
+
+Replace WPF-specific packages:
+
+```xml
+<PackageReference Include="Avalonia" Version="11.0.0" />
+<PackageReference Include="Avalonia.Desktop" Version="11.0.0" />
+<PackageReference Include="Avalonia.Themes.Fluent" Version="11.0.0" />
+```
+
+</Step>
+
+<Step title="Handle platform-specific code">
+
+Avalonia uses `UsePlatformDetect()` to automatically configure platform backends:
+
+```csharp
+AppBuilder.Configure<App>()
+    .UsePlatformDetect()  // Automatically detects Windows, macOS, Linux
+    .WithInterFont()       // Use Inter font family
+    .LogToTrace();
+```
+
+</Step>
+</Steps>
+
+## Control Mapping
+
+Most WPF controls have direct equivalents in Avalonia:
+
+| WPF Control | Avalonia Control | Differences |
+|-------------|------------------|-------------|
+| `Button` | `Button` | Same API |
+| `TextBox` | `TextBox` | Same API |
+| `ComboBox` | `ComboBox` | Same API |
+| `DataGrid` | `DataGrid` | Requires `Avalonia.Controls.DataGrid` package |
+| `TreeView` | `TreeView` | Same API |
+| `Menu` | `Menu` | Same API |
+| `ContextMenu` | `ContextMenu` | Same API |
+| `Window` | `Window` | Enhanced for cross-platform |
+
+## Styling Differences
+
+### WPF Styles
+```xml
+<Style TargetType="Button">
+    <Setter Property="Background" Value="Blue"/>
+    <Setter Property="Foreground" Value="White"/>
+</Style>
+```
+
+### Avalonia Styles
+```xml
+<Style Selector="Button">
+    <Setter Property="Background" Value="Blue"/>
+    <Setter Property="Foreground" Value="White"/>
+</Style>
+```
+
+<Tip>
+Avalonia uses CSS-like selectors in styles, providing more powerful styling capabilities than WPF.
+</Tip>
+
+## Data Binding
+
+Avalonia supports the same binding syntax as WPF:
+
+```xml
+<!-- Both WPF and Avalonia -->
+<TextBox Text="{Binding UserName}" />
+<Button Content="Submit" Command="{Binding SubmitCommand}" />
+```
+
+Avalonia also supports compiled bindings for better performance:
+
+```xml
+<Window xmlns:vm="using:MyApp.ViewModels"
+        x:DataType="vm:MainViewModel">
+    <TextBox Text="{Binding UserName}" />
+</Window>
+```
+
+## Platform-Specific Features
+
+Avalonia provides cross-platform abstractions while allowing platform-specific customization:
+
+```csharp
+if (OperatingSystem.IsWindows())
+{
+    // Windows-specific code
+}
+else if (OperatingSystem.IsMacOS())
+{
+    // macOS-specific code
+}
+else if (OperatingSystem.IsLinux())
+{
+    // Linux-specific code
+}
+```
+
+## Designer Support
+
+Avalonia provides designer support similar to WPF:
+
+- **Visual Studio**: Install the [Avalonia for Visual Studio](https://marketplace.visualstudio.com/items?itemName=AvaloniaTeam.AvaloniaVS) extension
+- **JetBrains Rider**: Built-in support with XAML previewer via the [AvaloniaRider plugin](https://github.com/ForNeVeR/AvaloniaRider)
+- **VS Code**: Use the Avalonia extensions for syntax highlighting and previewing
+
+Design-time properties help with previewing:
+
+```xml
+<Window xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        d:DesignWidth="800" d:DesignHeight="450">
+    <!-- Content -->
+</Window>
+```
+
+## Porting Third-Party Code
+
+When porting code from WPF or other MIT-compatible sources, include appropriate license headers:
+
+```csharp
+// This source file is adapted from the Windows Presentation Foundation project. 
+// (https://github.com/dotnet/wpf/) 
+// 
+// Licensed to The Avalonia Project under MIT License, courtesy of The .NET Foundation.
+```
+
+## Common Migration Issues
+
+<AccordionGroup>
+  <Accordion title="Issue: DependencyProperty not found">
+    Avalonia uses `StyledProperty` and `DirectProperty` instead of `DependencyProperty`. Convert your properties using Avalonia's property system.
+    
+    ```csharp
+    // WPF
+    public static readonly DependencyProperty MyPropertyProperty =
+        DependencyProperty.Register(...);
+    
+    // Avalonia
+    public static readonly StyledProperty<string> MyPropertyProperty =
+        AvaloniaProperty.Register<MyControl, string>(...);
+    ```
+  </Accordion>
+
+  <Accordion title="Issue: ResourceDictionary location">
+    Avalonia uses `avares://` URIs for resources:
+    
+    ```xml
+    <ResourceDictionary Source="avares://MyApp/Styles.axaml"/>
+    ```
+  </Accordion>
+
+  <Accordion title="Issue: Missing controls">
+    Some WPF controls may not have direct equivalents. Check the [Avalonia.Controls](https://github.com/AvaloniaUI/Avalonia) namespace or community packages for alternatives.
+  </Accordion>
+</AccordionGroup>
+
+## Additional Resources
+
+<CardGroup cols={2}>
+  <Card title="Official Documentation" icon="book" href="https://docs.avaloniaui.net">
+    Complete Avalonia documentation and tutorials
+  </Card>
+  
+  <Card title="Awesome Avalonia" icon="star" href="https://github.com/AvaloniaCommunity/awesome-avalonia">
+    Community-curated list of tools and resources
+  </Card>
+  
+  <Card title="Samples" icon="code" href="https://github.com/AvaloniaUI/Avalonia.Samples">
+    Official sample applications and code examples
+  </Card>
+  
+  <Card title="Community" icon="users" href="https://t.me/Avalonia">
+    Join the Avalonia Telegram community
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+After migrating your application:
+
+1. Test on multiple platforms (Windows, macOS, Linux)
+2. Review and update any platform-specific code
+3. Optimize for cross-platform performance
+4. Consider using Avalonia's enhanced features like better styling and theming

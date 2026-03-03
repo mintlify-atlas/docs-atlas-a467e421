@@ -1,0 +1,335 @@
+---
+title: Themes
+description: API reference for Avalonia theming system including FluentTheme and theme variants
+---
+
+# Themes
+
+Avalonia provides a flexible theming system with built-in themes and support for custom themes. The most commonly used theme is the Fluent Design theme.
+
+## FluentTheme
+
+The Fluent Design theme provides a modern, Microsoft Fluent Design-inspired appearance.
+
+### Namespace
+
+```csharp
+Avalonia.Themes.Fluent
+```
+
+### Inheritance
+
+```
+Object → AvaloniaObject → Styles → FluentTheme
+```
+
+### Constructor
+
+<ParamField path="FluentTheme()" type="constructor">
+  Creates a new instance of the FluentTheme.
+</ParamField>
+
+### Properties
+
+<ResponseField name="DensityStyle" type="DensityStyle">
+  Gets or sets the density style of the theme.
+  
+  **Values:**
+  - `Normal` - Standard spacing and sizing
+  - `Compact` - Reduced spacing for higher information density
+</ResponseField>
+
+<ResponseField name="Palettes" type="IDictionary<ThemeVariant, ColorPaletteResources>">
+  Gets the color palettes for different theme variants (Light, Dark, etc.).
+</ResponseField>
+
+## Usage in Application
+
+### Basic FluentTheme Setup
+
+```xml
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="MyApp.App">
+    <Application.Styles>
+        <FluentTheme />
+    </Application.Styles>
+</Application>
+```
+
+### With Compact Density
+
+```xml
+<Application.Styles>
+    <FluentTheme DensityStyle="Compact" />
+</Application.Styles>
+```
+
+### Requesting Theme Variant
+
+```xml
+<Application xmlns="https://github.com/avaloniaui"
+             RequestedThemeVariant="Dark">
+    <Application.Styles>
+        <FluentTheme />
+    </Application.Styles>
+</Application>
+```
+
+## ThemeVariant
+
+Theme variants allow switching between light, dark, and custom themes.
+
+### Built-in Theme Variants
+
+<ResponseField name="ThemeVariant.Light" type="ThemeVariant">
+  The light theme variant (light backgrounds, dark text).
+</ResponseField>
+
+<ResponseField name="ThemeVariant.Dark" type="ThemeVariant">
+  The dark theme variant (dark backgrounds, light text).
+</ResponseField>
+
+<ResponseField name="ThemeVariant.Default" type="ThemeVariant">
+  The default theme variant (follows system preference).
+</ResponseField>
+
+### Setting Theme Variant
+
+#### Application-Level
+
+```xml
+<Application xmlns="https://github.com/avaloniaui"
+             RequestedThemeVariant="Dark">
+    <Application.Styles>
+        <FluentTheme />
+    </Application.Styles>
+</Application>
+```
+
+#### Window-Level
+
+```xml
+<Window xmlns="https://github.com/avaloniaui"
+        RequestedThemeVariant="Light">
+    <!-- Window content -->
+</Window>
+```
+
+#### Code-Behind
+
+```csharp
+using Avalonia;
+using Avalonia.Styling;
+
+// Set application theme
+Application.Current.RequestedThemeVariant = ThemeVariant.Dark;
+
+// Set window theme
+window.RequestedThemeVariant = ThemeVariant.Light;
+
+// Follow system theme
+Application.Current.RequestedThemeVariant = ThemeVariant.Default;
+```
+
+### Dynamic Theme Switching
+
+```csharp
+public class MainViewModel
+{
+    public void ToggleTheme()
+    {
+        var app = Application.Current;
+        if (app is not null)
+        {
+            var currentTheme = app.ActualThemeVariant;
+            app.RequestedThemeVariant = currentTheme == ThemeVariant.Dark 
+                ? ThemeVariant.Light 
+                : ThemeVariant.Dark;
+        }
+    }
+}
+```
+
+## Custom Theme Variants
+
+### Creating a Custom Theme Variant
+
+```csharp
+using Avalonia.Styling;
+
+public static class CustomThemes
+{
+    public static ThemeVariant HighContrast { get; } = new ThemeVariant(
+        "HighContrast", 
+        ThemeVariant.Dark
+    );
+}
+```
+
+### Using Custom Theme Resources
+
+```xml
+<Application.Resources>
+    <ResourceDictionary>
+        <ResourceDictionary.ThemeDictionaries>
+            <ResourceDictionary x:Key="Light">
+                <SolidColorBrush x:Key="PrimaryBrush" Color="#0078D4" />
+            </ResourceDictionary>
+            
+            <ResourceDictionary x:Key="Dark">
+                <SolidColorBrush x:Key="PrimaryBrush" Color="#60CDFF" />
+            </ResourceDictionary>
+            
+            <ResourceDictionary x:Key="HighContrast">
+                <SolidColorBrush x:Key="PrimaryBrush" Color="#FFFF00" />
+            </ResourceDictionary>
+        </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+</Application.Resources>
+```
+
+## SimpleTheme
+
+A lightweight alternative to FluentTheme with minimal styling.
+
+```xml
+<Application.Styles>
+    <SimpleTheme />
+</Application.Styles>
+```
+
+## Custom Themes
+
+### Creating a Custom Theme
+
+Create a Styles file (e.g., `MyTheme.axaml`):
+
+```xml
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    
+    <Styles.Resources>
+        <!-- Define theme resources -->
+        <Color x:Key="ThemeAccentColor">#6200EE</Color>
+        <SolidColorBrush x:Key="ThemeAccentBrush" Color="{StaticResource ThemeAccentColor}" />
+    </Styles.Resources>
+    
+    <!-- Style all buttons -->
+    <Style Selector="Button">
+        <Setter Property="Background" Value="{StaticResource ThemeAccentBrush}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="CornerRadius" Value="4" />
+    </Style>
+    
+    <!-- More control styles... -->
+</Styles>
+```
+
+Include in your application:
+
+```xml
+<Application.Styles>
+    <StyleInclude Source="/Themes/MyTheme.axaml" />
+</Application.Styles>
+```
+
+## Theme-Aware Controls
+
+### Responding to Theme Changes
+
+```csharp
+using Avalonia.Controls;
+using Avalonia.Styling;
+
+public class MyControl : UserControl, IStyleable
+{
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        UpdateForTheme();
+    }
+    
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        
+        if (change.Property == RequestedThemeVariantProperty ||
+            change.Property == ActualThemeVariantProperty)
+        {
+            UpdateForTheme();
+        }
+    }
+    
+    private void UpdateForTheme()
+    {
+        var isDark = ActualThemeVariant == ThemeVariant.Dark;
+        // Update control appearance based on theme
+    }
+}
+```
+
+## Accessing Theme Resources
+
+### In XAML
+
+```xml
+<Button Background="{DynamicResource SystemAccentColor}"
+        Foreground="{DynamicResource SystemAccentColorLight1}" />
+```
+
+<Note>
+Use `DynamicResource` instead of `StaticResource` for theme-aware resources that can change at runtime.
+</Note>
+
+### In Code
+
+```csharp
+if (Application.Current.TryGetResource("SystemAccentColor", 
+    ActualThemeVariant, out var accentColor))
+{
+    if (accentColor is Color color)
+    {
+        // Use the color
+    }
+}
+```
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Always support both light and dark themes">
+    Define resources for both theme variants to ensure your app looks good in any theme.
+    
+    ```xml
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">...</ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">...</ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+    ```
+  </Accordion>
+  
+  <Accordion title="Use DynamicResource for theme-aware properties">
+    Static resources won't update when the theme changes.
+    
+    ```xml
+    <!-- Good -->
+    <Button Background="{DynamicResource ButtonBackground}" />
+    
+    <!-- Bad (won't update on theme change) -->
+    <Button Background="{StaticResource ButtonBackground}" />
+    ```
+  </Accordion>
+  
+  <Accordion title="Test with all theme variants">
+    Always test your UI in both light and dark modes to ensure good contrast and readability.
+  </Accordion>
+</AccordionGroup>
+
+## See Also
+
+- [Styling and Theming](/concepts/styling-theming)
+- [Styles](/api/styles)
+- [Resources](/api/resources)
+- [FluentTheme Documentation](https://docs.avaloniaui.net/docs/guides/styles-and-resources/themes/fluent)

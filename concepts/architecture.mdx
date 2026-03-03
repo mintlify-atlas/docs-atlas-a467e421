@@ -1,0 +1,321 @@
+---
+title: Framework Architecture
+description: Understanding Avalonia UI's core architecture, component structure, and service organization
+---
+
+Avalonia UI is built on a modular, layered architecture that provides a robust foundation for cross-platform desktop applications. This guide explores the framework's core components and how they work together.
+
+## Architectural Overview
+
+Avalonia's architecture consists of several key layers:
+
+```
+┌─────────────────────────────────────┐
+│     Application Layer               │
+│  (Your App, Views, ViewModels)      │
+├─────────────────────────────────────┤
+│     Controls & Markup               │
+│  (UI Components, XAML)              │
+├─────────────────────────────────────┤
+│     Core Framework                  │
+│  (Styling, Data Binding, Layout)    │
+├─────────────────────────────────────┤
+│     Platform Abstraction            │
+│  (Rendering, Input, Windowing)      │
+└─────────────────────────────────────┘
+```
+
+## Core Components
+
+### Application Class
+
+The `Application` class is the entry point and central coordinator for Avalonia applications. It manages:
+
+- **Global Resources**: Application-wide resource dictionaries
+- **Global Styles**: Styles that apply to all windows
+- **Data Templates**: Templates for rendering data objects
+- **Service Registration**: Dependency injection and service locator pattern
+- **Lifecycle Management**: Application startup and shutdown
+
+<CodeGroup>
+```csharp Application.cs (Simplified)
+using Avalonia.Controls;
+using Avalonia.Styling;
+
+public class Application : AvaloniaObject, 
+    IDataContextProvider, 
+    IGlobalDataTemplates, 
+    IGlobalStyles, 
+    IThemeVariantHost
+{
+    // Global data templates for custom data rendering
+    public DataTemplates DataTemplates { get; }
+    
+    // Global styles applied to all windows
+    public Styles Styles { get; }
+    
+    // Global resource dictionary
+    public IResourceDictionary Resources { get; set; }
+    
+    // Application lifetime manager
+    public IApplicationLifetime? ApplicationLifetime { get; set; }
+    
+    // Theme variant management (Light/Dark)
+    public ThemeVariant? RequestedThemeVariant { get; set; }
+    public ThemeVariant ActualThemeVariant { get; }
+    
+    // Service registration
+    public virtual void RegisterServices() { }
+    
+    // XAML initialization
+    public virtual void Initialize() { }
+}
+```
+
+```csharp Typical Usage
+using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Markup.Xaml;
+
+public class App : Application
+{
+    public override void Initialize()
+    {
+        AvaloniaXamlLoader.Load(this);
+    }
+
+    public override void OnFrameworkInitializationCompleted()
+    {
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            desktop.MainWindow = new MainWindow
+            {
+                DataContext = new MainWindowViewModel(),
+            };
+        }
+
+        base.OnFrameworkInitializationCompleted();
+    }
+}
+```
+</CodeGroup>
+
+<Info>
+The `Application.Current` static property provides global access to the current application instance from anywhere in your code.
+</Info>
+
+### AppBuilder Pattern
+
+Avalonia uses a fluent builder pattern to configure platform-specific services:
+
+```csharp Program.cs
+using Avalonia;
+using System;
+
+class Program
+{
+    [STAThread]
+    public static void Main(string[] args) => BuildAvaloniaApp()
+        .StartWithClassicDesktopLifetime(args);
+
+    public static AppBuilder BuildAvaloniaApp()
+        => AppBuilder.Configure<App>()
+            .UsePlatformDetect()      // Auto-detect platform
+            .WithInterFont()          // Use Inter font
+            .LogToTrace();            // Enable logging
+}
+```
+
+**Key AppBuilder Responsibilities:**
+
+<AccordionGroup>
+  <Accordion title="Runtime Platform Services">
+    Initializes core platform services like asset loading, reflection helpers, and runtime utilities.
+    
+    ```csharp
+    builder.UseStandardRuntimePlatformSubsystem();
+    ```
+  </Accordion>
+
+  <Accordion title="Windowing Subsystem">
+    Configures platform-specific windowing (Win32, X11, Cocoa, etc.).
+    
+    ```csharp
+    builder.UsePlatformDetect(); // Auto-selects appropriate platform
+    ```
+  </Accordion>
+
+  <Accordion title="Rendering Subsystem">
+    Sets up the rendering backend (typically Skia).
+    
+    ```csharp
+    builder.UseSkia(); // Use Skia for rendering
+    ```
+  </Accordion>
+
+  <Accordion title="Text Shaping">
+    Configures text rendering and shaping.
+    
+    ```csharp
+    builder.UseHarfBuzz(); // Use HarfBuzz for text shaping
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Service Locator Pattern
+
+Avalonia uses `AvaloniaLocator` for dependency injection and service resolution:
+
+```csharp Service Registration (from Application.cs)
+public virtual void RegisterServices()
+{
+    AvaloniaSynchronizationContext.InstallIfNeeded();
+    InputManager = new InputManager();
+
+    AvaloniaLocator.CurrentMutable
+        .Bind<IAccessKeyHandler>().ToTransient<AccessKeyHandler>()
+        .Bind<IGlobalDataTemplates>().ToConstant(this)
+        .Bind<IGlobalStyles>().ToConstant(this)
+        .Bind<IInputManager>().ToConstant(InputManager)
+        .Bind<IToolTipService>().ToConstant(new ToolTipService(InputManager))
+        .Bind<IKeyboardNavigationHandler>().ToTransient<KeyboardNavigationHandler>()
+        .Bind<IDragDropDevice>().ToConstant(DragDropDevice.Instance);
+}
+```
+
+<Tip>
+You can access services using `AvaloniaLocator.Current.GetService<TService>()` or extend the service registration in your own `Application.RegisterServices()` override.
+</Tip>
+
+## Component Hierarchy
+
+### Object Model
+
+Avalonia's object model follows this inheritance chain:
+
+```
+AvaloniaObject (Property System)
+    ↓
+StyledElement (Styling Support)
+    ↓
+Visual (Rendering & Visual Tree)
+    ↓
+Layoutable (Layout System)
+    ↓
+Control (Events & Templating)
+    ↓
+Specific Controls (Button, TextBox, etc.)
+```
+
+### Key Base Classes
+
+<CardGroup cols={2}>
+  <Card title="AvaloniaObject" icon="cube">
+    Foundation for the property system. Provides styled and direct properties with change notifications.
+  </Card>
+  
+  <Card title="StyledElement" icon="palette">
+    Adds styling capabilities, including style application and resource lookups.
+  </Card>
+  
+  <Card title="Visual" icon="eye">
+    Manages the visual tree, hit testing, transformations, and rendering.
+  </Card>
+  
+  <Card title="Layoutable" icon="layout">
+    Implements the layout system with measure and arrange passes.
+  </Card>
+</CardGroup>
+
+## Platform Abstraction
+
+Avalonia abstracts platform-specific functionality through interfaces:
+
+- **IPlatformSettings**: Platform-specific settings (theme, accent colors)
+- **IWindowingPlatform**: Window creation and management
+- **IRenderTarget**: Rendering surface abstraction
+- **IClipboard**: Clipboard operations
+- **IStorageProvider**: File system access
+
+```csharp Accessing Platform Services
+// Get platform settings
+var settings = Application.Current?.PlatformSettings;
+if (settings != null)
+{
+    var colorValues = settings.GetColorValues();
+    var themeVariant = colorValues.ThemeVariant;
+}
+```
+
+## Threading Model
+
+<Warning>
+Avalonia is single-threaded by design. All UI operations must occur on the UI thread.
+</Warning>
+
+The framework uses `Dispatcher` for thread marshalling:
+
+```csharp Thread Marshalling
+using Avalonia.Threading;
+
+// Execute on UI thread
+await Dispatcher.UIThread.InvokeAsync(() =>
+{
+    // Update UI here
+    myControl.Text = "Updated from background thread";
+});
+
+// Check if on UI thread
+if (Dispatcher.UIThread.CheckAccess())
+{
+    // Already on UI thread
+}
+else
+{
+    // Marshal to UI thread
+    Dispatcher.UIThread.Post(() => { /* UI work */ });
+}
+```
+
+## Feature Discovery
+
+Avalonia provides optional feature discovery through `IOptionalFeatureProvider`:
+
+```csharp Feature Detection
+var platformSettings = Application.Current?.TryGetFeature<IPlatformSettings>();
+if (platformSettings != null)
+{
+    // Platform settings available
+}
+```
+
+**Currently supported features:**
+- `IPlatformSettings` - Platform-specific settings
+- `IActivatableLifetime` - Application activation events
+
+## Best Practices
+
+<Steps>
+  <Step title="Initialize in order">
+    Follow the proper initialization sequence: configure AppBuilder → register services → initialize application → set up lifetime.
+  </Step>
+  
+  <Step title="Use the locator sparingly">
+    Prefer dependency injection over service locator pattern when possible. Use `AvaloniaLocator` for framework-level services.
+  </Step>
+  
+  <Step title="Respect the threading model">
+    Always update UI from the UI thread. Use `Dispatcher.UIThread` for marshalling from background threads.
+  </Step>
+  
+  <Step title="Leverage feature detection">
+    Use `TryGetFeature<T>()` to gracefully handle platform differences and optional functionality.
+  </Step>
+</Steps>
+
+## Related Topics
+
+- [Application Lifecycle](/concepts/application-lifecycle) - Managing application startup and shutdown
+- [XAML Basics](/concepts/xaml-basics) - Understanding XAML and markup
+- [Data Binding](/concepts/data-binding) - Connecting UI to data
+- [Styling and Theming](/concepts/styling-theming) - Customizing application appearance
