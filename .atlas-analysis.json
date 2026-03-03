@@ -1,0 +1,179 @@
+{
+  "projectType": "framework",
+  "projectName": "Avalonia UI",
+  "projectDescription": "Cross-platform UI framework for .NET with XAML, supporting Windows, macOS, Linux, iOS, Android, and WebAssembly.",
+  "theme": "palm",
+  "primaryColor": "#8b5cf6",
+  "lightColor": "#a78bfa",
+  "darkColor": "#7c3aed",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart",
+              "first-app"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/architecture",
+              "concepts/application-lifecycle",
+              "concepts/xaml-basics",
+              "concepts/data-binding",
+              "concepts/mvvm-pattern",
+              "concepts/styling-theming",
+              "concepts/layout-system"
+            ]
+          },
+          {
+            "group": "Controls",
+            "pages": [
+              "controls/overview",
+              "controls/layout-controls",
+              "controls/input-controls",
+              "controls/display-controls",
+              "controls/navigation-controls",
+              "controls/custom-controls"
+            ]
+          },
+          {
+            "group": "Platform Support",
+            "pages": [
+              "platforms/overview",
+              "platforms/desktop",
+              "platforms/mobile",
+              "platforms/web",
+              "platforms/platform-specific"
+            ]
+          },
+          {
+            "group": "Advanced Topics",
+            "pages": [
+              "advanced/animations",
+              "advanced/rendering",
+              "advanced/composition",
+              "advanced/accessibility",
+              "advanced/performance",
+              "advanced/testing"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/migration-from-wpf",
+              "guides/publishing-apps",
+              "guides/debugging",
+              "guides/best-practices"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Core",
+            "pages": [
+              "api/application",
+              "api/app-builder",
+              "api/avalonia-object"
+            ]
+          },
+          {
+            "group": "Controls",
+            "pages": [
+              "api/controls/control",
+              "api/controls/content-control",
+              "api/controls/button",
+              "api/controls/textbox",
+              "api/controls/grid",
+              "api/controls/stackpanel",
+              "api/controls/listbox",
+              "api/controls/combobox",
+              "api/controls/window"
+            ]
+          },
+          {
+            "group": "Data & Binding",
+            "pages": [
+              "api/binding",
+              "api/data-templates",
+              "api/observable-collections"
+            ]
+          },
+          {
+            "group": "Styling",
+            "pages": [
+              "api/styles",
+              "api/themes",
+              "api/resources"
+            ]
+          },
+          {
+            "group": "Layout",
+            "pages": [
+              "api/layout/layoutable",
+              "api/layout/panel",
+              "api/layout/canvas",
+              "api/layout/dockpanel"
+            ]
+          },
+          {
+            "group": "Input",
+            "pages": [
+              "api/input/keyboard",
+              "api/input/mouse",
+              "api/input/touch",
+              "api/input/gestures"
+            ]
+          },
+          {
+            "group": "Media",
+            "pages": [
+              "api/media/brushes",
+              "api/media/imaging",
+              "api/media/drawing"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Cross-platform UI development for Windows, macOS, Linux, iOS, Android, and WebAssembly",
+    "XAML-based declarative UI with familiar WPF-like syntax",
+    "Rich control library with layout, input, display, and navigation controls",
+    "MVVM pattern support with data binding and commanding",
+    "Flexible styling system with theme support (Fluent, Simple)",
+    "Multiple rendering backends (Skia, OpenGL, Vulkan, Metal)",
+    "Visual Studio and JetBrains Rider integration with designer support",
+    "Hot reload for rapid development iteration"
+  ],
+  "publicApiSurface": [
+    "Avalonia.Application",
+    "Avalonia.AppBuilder",
+    "Avalonia.Controls.Window",
+    "Avalonia.Controls.Button",
+    "Avalonia.Controls.TextBox",
+    "Avalonia.Controls.Grid",
+    "Avalonia.Controls.StackPanel",
+    "Avalonia.Controls.ListBox",
+    "Avalonia.Data.Binding",
+    "Avalonia.Styling.Styles",
+    "Avalonia.Animation.Animation",
+    "Avalonia.Markup.Xaml.AvaloniaXamlLoader",
+    "Avalonia.Controls.ApplicationLifetimes.ClassicDesktopStyleApplicationLifetime",
+    "Avalonia.Threading.Dispatcher",
+    "Avalonia.Media.IBrush",
+    "Avalonia.Layout.Layoutable",
+    "Avalonia.Input.KeyEventArgs",
+    "Avalonia.Themes.Fluent.FluentTheme"
+  ]
+}
